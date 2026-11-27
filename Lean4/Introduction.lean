@@ -1,0 +1,3 @@
+/-!
+[Lean](https://lean-lang.org/doc/reference/latest/) is a programming language and theorem prover based on dependent type theory.
+-/
