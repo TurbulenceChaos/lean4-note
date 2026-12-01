@@ -1,7 +1,9 @@
 /-!
-# Basic
+# Introduction
 
-Lean tools:
+[Lean](https://lean-lang.org/functional_programming_in_lean/)
+
+Tools:
 - {lit}`elan`: manager
 - {lit}`lake`: compiler
 -/
@@ -22,6 +24,8 @@ Every expression in Lean must have a type.
 
 #eval (1 - 2 : Int)
 
+#check Float
+
 #check String
 
 /-! # Definitions -/
@@ -41,3 +45,22 @@ def MyMax (n : Nat) (m : Nat) : Nat :=
 
 /-! Function arrows associate to the right. -/
 example : Nat -> (Nat -> Nat) := MyMax
+
+/-! # Define Types -/
+
+abbrev N : Type := Nat
+
+def two : N := 2
+
+/-! # Structures -/
+
+structure Point where
+  x : Float
+  y : Float
+
+def origin : Point := { x := 0.0, y := 0.0}
+
+def distance (p1 p2 : Point) : Float :=
+  Float.sqrt (p2.x - p1.x) ^ 2 + (p2.y - p1.y) ^ 2
+
+#eval distance { x := 1, y := 0 : Point} { x := 2, y := 0 : Point}
