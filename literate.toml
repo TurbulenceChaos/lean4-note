@@ -1,3 +1,5 @@
+landing_page = "Lean4"
+
 [order_children]
 "Lean4" = [
     "Lean4.Introduction",
