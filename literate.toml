@@ -1,0 +1,11 @@
+[order_children]
+"Lean4" = [
+    "Lean4.Introduction",
+    "Lean4.Analysis.Section_2_1"
+]
+
+[modules."Lean4.Introduction"]
+title = "1. Introduction"
+
+[modules."Lean4.Analysis.Section_2_1"]
+title = "2.1 The Peano Axioms"

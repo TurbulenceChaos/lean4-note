@@ -1,6 +1,10 @@
 name = "lean4"
 defaultTargets = ["lean4"]
 
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+doc.verso = true
+
 [[require]]
 name = "verso"
 git = "https://github.com/leanprover/verso"
