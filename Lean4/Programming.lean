@@ -169,4 +169,54 @@ def length {α : Type} (xs : List α) : Nat :=
 
 #eval length [1, 2, 3]
 
+/-! ## Local Definitions -/
+
 end POLYMORPHISM
+
+/-! # Classes -/
+namespace CLASSES
+
+/-- Positive numbers. -/
+inductive Pos : Type where
+  | one  : Pos
+  | succ : Pos → Pos
+
+def one : Pos := Pos.succ Pos.one
+
+class Plus (α : Type) where
+  plus : α → α → α
+
+instance : Plus Nat where
+  plus := Nat.add
+
+#eval Plus.plus 1 2
+
+def Pos.plus : Pos → Pos → Pos
+  | Pos.one, k => Pos.succ k
+  | Pos.succ n, k => Pos.succ (n.plus k)
+
+instance : Plus Pos where
+  plus := Pos.plus
+
+#eval Plus.plus one one
+
+/-! ## Literal Numbers
+
+- {name}`Zero`
+- {name}`One`
+- {name}`OfNat`
+-/
+
+instance : OfNat Pos 1 where
+  ofNat := Pos.one
+
+instance : OfNat Pos (n + 1) where
+  ofNat :=
+    let rec natPlusOne : Nat → Pos
+      | 0 => Pos.one
+      | k + 1 => Pos.succ (natPlusOne k)
+    natPlusOne n
+
+#eval (2 : Pos)
+
+end CLASSES
