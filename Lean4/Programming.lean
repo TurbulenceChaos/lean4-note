@@ -149,6 +149,24 @@ structure Point (α : Type) where
 
 def origin : Point Nat := { x := 0, y := 0}
 
-/-! ## Linked Lists -/
+/-!
+## Linked Lists
+
+{name}`List` is a canonical linked list datatype.
+-/
+
+#eval [1, 2, 3]
+
+#eval List.cons 1 (List.cons 2 (List.cons 3 List.nil))
+
+#eval 1 :: 2 :: 3 :: []
+
+/-! ## Implicit Arguments -/
+def length {α : Type} (xs : List α) : Nat :=
+  match xs with
+  | [] => 0
+  | y :: ys => Nat.succ (length ys)
+
+#eval length [1, 2, 3]
 
 end POLYMORPHISM
