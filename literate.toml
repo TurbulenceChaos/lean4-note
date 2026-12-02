@@ -1,3 +1,4 @@
+docstrings_as_text = true
 landing_page = "Lean4"
 
 order = ["Lean4.Analysis", "Lean4.Programming"]

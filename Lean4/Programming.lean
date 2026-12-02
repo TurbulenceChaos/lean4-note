@@ -44,7 +44,7 @@ def MyMax (n : Nat) (m : Nat) : Nat :=
 
 #eval MyMax 1 2
 
-/-! Function arrows associate to the right. -/
+/-- Function arrows associate to the right. -/
 example : Nat -> (Nat -> Nat) := MyMax
 
 end FUNCTIONS
@@ -72,13 +72,13 @@ def distance (p1 p2 : Point) : Float :=
 
 #eval distance { x := 1, y := 0 : Point} { x := 2, y := 0 : Point}
 
-/-! Update structure. -/
+/-- Update structure. -/
 def zeroX (p : Point) : Point :=
   {p with x := 0}
 
 #eval zeroX { x := 1, y:= 2 }
 
-/-! Constructor. -/
+/-! ## Constructor. -/
 #check Point.mk 1 2
 
 end STRUCTURES
