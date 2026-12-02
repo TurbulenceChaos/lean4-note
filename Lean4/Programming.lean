@@ -134,6 +134,21 @@ def minus (n k : Nat) : Nat :=
 
 end DATATYPES
 
-/-! Polymorphism -/
+/-!
+# Polymorphism
+
+In functional programming, polymorphism refers to
+data types and definitions that take types as arguments.
+-/
+
 namespace POLYMORPHISM
+
+structure Point (α : Type) where
+  x : α
+  y : α
+
+def origin : Point Nat := { x := 0, y := 0}
+
+/-! ## Linked Lists -/
+
 end POLYMORPHISM
