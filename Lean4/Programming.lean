@@ -35,6 +35,7 @@ def lean : String := "Lean"
 #eval lean
 
 /-! # Functions -/
+namespace FUNCTIONS
 
 def MyMax (n : Nat) (m : Nat) : Nat :=
   if n <= m then
@@ -46,11 +47,16 @@ def MyMax (n : Nat) (m : Nat) : Nat :=
 /-! Function arrows associate to the right. -/
 example : Nat -> (Nat -> Nat) := MyMax
 
+end FUNCTIONS
+
 /-! # Define Types -/
+namespace DEFINE_TYPES
 
 abbrev N : Type := Nat
 
 def two : N := 2
+
+end DEFINE_TYPES
 
 /-! # Structures -/
 namespace STRUCTURES
@@ -80,10 +86,6 @@ end STRUCTURES
 /-! # Datatypes -/
 namespace DATATYPES
 
-inductive Bool where
-  | false : Bool
-  | true  : Bool
-
 inductive Nat where
   | zero           : Nat
   | succ (n : Nat) : Nat
@@ -93,17 +95,45 @@ inductive Nat where
 /-! ## Pattern Matching -/
 def isZero (n : Nat) : Bool :=
   match n with
-  | Nat.zero   => Bool.true
-  | Nat.succ k => Bool.false
+  | Nat.zero   => true
+  | Nat.succ k => false
 
 #eval isZero Nat.zero
+
 #eval isZero (Nat.succ (Nat.succ Nat.zero))
 
 def pred (n : Nat) : Nat :=
   match n with
-  | Nat.zero => Nat.zero
+  | Nat.zero   => Nat.zero
   | Nat.succ k => k
 
 #eval pred (Nat.succ (Nat.succ Nat.zero))
 
+/-! ## Recursive Functions -/
+def even (n : Nat) : Bool :=
+  match n with
+  | Nat.zero   => true
+  | Nat.succ k => not (even k)
+
+def plus (n k : Nat) : Nat :=
+  match k with
+  | Nat.zero    => n
+  | Nat.succ k' => Nat.succ (plus n k')
+
+#eval plus (Nat.succ Nat.zero) Nat.zero
+
+def times (n k : Nat) : Nat :=
+  match k with
+  | Nat.zero    => Nat.zero
+  | Nat.succ k' => plus n (times n k')
+
+def minus (n k : Nat) : Nat :=
+  match k with
+  | Nat.zero    => n
+  | Nat.succ k' => pred (minus n k')
+
 end DATATYPES
+
+/-! Polymorphism -/
+namespace POLYMORPHISM
+end POLYMORPHISM
