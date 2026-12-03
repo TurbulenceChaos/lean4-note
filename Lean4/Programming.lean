@@ -108,14 +108,6 @@ def one : Nat := Nat.succ Nat.zero
 def two : Nat := Nat.succ one
 
 /-! ## Pattern Matching -/
-def isZero (n : Nat) : Bool :=
-  match n with
-  | Nat.zero   => true
-  | Nat.succ k => false
-
-#eval isZero Nat.zero
-
-#eval isZero two
 
 /-- predecessor.-/
 def pred (n : Nat) : Nat :=
@@ -130,39 +122,19 @@ def pred (n : Nat) : Nat :=
 Definitions that refer to the name being defined are recursive definitions.
 -/
 
-def even (n : Nat) : Bool :=
-  match n with
-  | Nat.zero   => true
-  | Nat.succ k => not (even k)
-
-#eval even one
-
-#eval even two
-
 def plus (n k : Nat) : Nat :=
   match k with
   | Nat.zero    => n
   | Nat.succ k' => Nat.succ (plus n k')
 
-#eval plus (Nat.succ Nat.zero) Nat.zero
-
-def times (n k : Nat) : Nat :=
-  match k with
-  | Nat.zero    => Nat.zero
-  | Nat.succ k' => plus n (times n k')
-
-def minus (n k : Nat) : Nat :=
-  match k with
-  | Nat.zero    => n
-  | Nat.succ k' => pred (minus n k')
+#eval plus one two
 
 end DATATYPES
 
 /-!
 # Polymorphism
 
-In functional programming, polymorphism refers to
-data types and definitions that take types as arguments.
+Polymorphism refers to definitions that take types as arguments.
 -/
 
 namespace POLYMORPHISM
@@ -173,73 +145,63 @@ structure Point (α : Type) where
 
 def origin : Point Nat := { x := 0, y := 0}
 
-/-!
-## Linked Lists
+/-! ## Linked Lists -/
 
-{name}`List` is a canonical linked list datatype.
--/
-
-#eval [1, 2, 3]
-
-#eval List.cons 1 (List.cons 2 (List.cons 3 List.nil))
-
-#eval 1 :: 2 :: 3 :: []
-
-/-! ## Implicit Arguments -/
-def length {α : Type} (xs : List α) : Nat :=
-  match xs with
-  | []      => 0
-  | y :: ys => Nat.succ (length ys)
-
-#eval length [1, 2, 3]
-
-/-! ## Local Definitions -/
+#check [1, 2, 3]
 
 end POLYMORPHISM
 
-/-! # Classes -/
+/-! # Classes
+
+A type class describes types that allow a collection of overloadable operations.
+
+An instance provides an implementation of an operation.
+-/
+
 namespace CLASSES
 
-/-- Positive numbers. -/
-inductive Pos : Type where
-  | one  : Pos
-  | succ : Pos → Pos
-
-def one : Pos := Pos.succ Pos.one
-
 class Plus (α : Type) where
-  plus : α → α → α
+  plus : α → α → α -- overloaded operation
 
+/-- Overload plus for a particular type. -/
 instance : Plus Nat where
   plus := Nat.add
 
-#eval Plus.plus 1 2
+#eval Plus.plus 1 1
 
-def Pos.plus : Pos → Pos → Pos
-  | Pos.one,    k => Pos.succ k
-  | Pos.succ n, k => Pos.succ (n.plus k)
+/-! ## Positive Numbers -/
+
+inductive Pos where
+  | one  : Pos
+  | succ : Pos → Pos
+
+def two : Pos := Pos.succ Pos.one
+
+def Pos.plus (n k : Pos) : Pos :=
+  match n with
+  | Pos.one     => Pos.succ k
+  | Pos.succ n' => Pos.succ (Pos.plus n' k)
 
 instance : Plus Pos where
   plus := Pos.plus
 
-#eval Plus.plus one one
+#eval Plus.plus two two
 
 /-! ## Literal Numbers
 
+Three type classes used to overload numeric literals:
 - {name}`Zero`
 - {name}`One`
 - {name}`OfNat`
 -/
 
-instance : OfNat Pos 1 where
-  ofNat := Pos.one
+instance : One Pos where
+  one := Pos.one
 
-instance : OfNat Pos (n + 1) where
-  ofNat :=
-    let rec natPlusOne : Nat → Pos
-      | 0     => Pos.one
-      | k + 1 => Pos.succ (natPlusOne k)
-    natPlusOne n
+#eval (1 : Pos)
+
+instance : OfNat Pos 2 where
+  ofNat := two
 
 #eval (2 : Pos)
 
