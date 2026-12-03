@@ -26,51 +26,53 @@ Every expression in Lean must have a type.
 
 #check Float
 
+#eval 1.0 - 2.0
+
 #check String
 
-/-! # Definitions -/
+#eval String.append "Hello" " Lean"
 
-def lean : String := "Lean"
+/-!
+# Definitions
 
-#eval lean
+Definitions and functions are defined using the {lit}`def` keyword.
+-/
 
-/-! # Functions -/
-namespace FUNCTIONS
+namespace DEFINITIONS
 
-def MyMax (n : Nat) (m : Nat) : Nat :=
+/-! ## Functions -/
+
+def max (n m : Nat) : Nat :=
   if n <= m then
     m
   else n
 
-#eval MyMax 1 2
+#eval max 1 2
 
 /-- Function arrows associate to the right. -/
-example : Nat -> (Nat -> Nat) := MyMax
+example : Nat -> (Nat -> Nat) := max
 
-end FUNCTIONS
-
-/-! # Define Types -/
-namespace DEFINE_TYPES
-
+/-! ## Define Types -/
 abbrev N : Type := Nat
 
-def two : N := 2
+#check (2 : N)
 
-end DEFINE_TYPES
+end DEFINITIONS
 
 /-! # Structures -/
 namespace STRUCTURES
 
 structure Point where
-  x : Float
-  y : Float
+  x : Float -- accessor function Point.x
+  y : Float -- accessor function Point.y
 
-def origin : Point := { x := 0.0, y := 0.0}
+/-- Provide values for structure field inside of curly braces. -/
+def origin : Point := { x := 0.0, y := 0.0 }
 
 def distance (p1 p2 : Point) : Float :=
   Float.sqrt (p2.x - p1.x) ^ 2 + (p2.y - p1.y) ^ 2
 
-#eval distance { x := 1, y := 0 : Point} { x := 2, y := 0 : Point}
+#eval distance { x := 1, y := 0 : Point} origin
 
 /-- Update structure. -/
 def zeroX (p : Point) : Point :=
@@ -78,19 +80,32 @@ def zeroX (p : Point) : Point :=
 
 #eval zeroX { x := 1, y:= 2 }
 
-/-! ## Constructor. -/
-#check Point.mk 1 2
+/-! Default constructor name is {lit}`mk`. -/
+
+#check Point.mk
+
+/-- Override constructor name. -/
+structure Point3D where
+  point ::
+  x : Float
+  y : Float
+  z : Float
+
+#check Point3D.point
 
 end STRUCTURES
 
 /-! # Datatypes -/
 namespace DATATYPES
 
+/-- Unlike structure, inductive datatypes may have multiple constructors. -/
 inductive Nat where
-  | zero           : Nat
-  | succ (n : Nat) : Nat
+  | zero           : Nat -- constructor zero
+  | succ (n : Nat) : Nat -- constructor succ takes an argument named n
 
-#eval Nat.zero
+def one : Nat := Nat.succ Nat.zero
+
+def two : Nat := Nat.succ one
 
 /-! ## Pattern Matching -/
 def isZero (n : Nat) : Bool :=
@@ -100,20 +115,29 @@ def isZero (n : Nat) : Bool :=
 
 #eval isZero Nat.zero
 
-#eval isZero (Nat.succ (Nat.succ Nat.zero))
+#eval isZero two
 
+/-- predecessor.-/
 def pred (n : Nat) : Nat :=
   match n with
   | Nat.zero   => Nat.zero
   | Nat.succ k => k
 
-#eval pred (Nat.succ (Nat.succ Nat.zero))
+#eval pred two
 
-/-! ## Recursive Functions -/
+/-! ## Recursive Functions
+
+Definitions that refer to the name being defined are recursive definitions.
+-/
+
 def even (n : Nat) : Bool :=
   match n with
   | Nat.zero   => true
   | Nat.succ k => not (even k)
+
+#eval even one
+
+#eval even two
 
 def plus (n k : Nat) : Nat :=
   match k with
@@ -164,7 +188,7 @@ def origin : Point Nat := { x := 0, y := 0}
 /-! ## Implicit Arguments -/
 def length {α : Type} (xs : List α) : Nat :=
   match xs with
-  | [] => 0
+  | []      => 0
   | y :: ys => Nat.succ (length ys)
 
 #eval length [1, 2, 3]
@@ -192,7 +216,7 @@ instance : Plus Nat where
 #eval Plus.plus 1 2
 
 def Pos.plus : Pos → Pos → Pos
-  | Pos.one, k => Pos.succ k
+  | Pos.one,    k => Pos.succ k
   | Pos.succ n, k => Pos.succ (n.plus k)
 
 instance : Plus Pos where
@@ -213,7 +237,7 @@ instance : OfNat Pos 1 where
 instance : OfNat Pos (n + 1) where
   ofNat :=
     let rec natPlusOne : Nat → Pos
-      | 0 => Pos.one
+      | 0     => Pos.one
       | k + 1 => Pos.succ (natPlusOne k)
     natPlusOne n
 
