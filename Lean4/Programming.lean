@@ -236,4 +236,43 @@ example : 1 + 1 = 2 := by simp
 
 end PROPOSITIONS
 
-/-! # Recursion and Induction -/
+/-!
+# Connectives
+
+Logical connectives:
+- and {lit}`A ∧ B`
+- or {lit}`A ∨ B`
+- not {lit}`¬A`
+-/
+
+/-! # Quantifiers
+
+[Universal quantifier](https://lean-lang.org/theorem_proving_in_lean4/Quantifiers-and-Equality/)
+
+{lit}`∀ x : α, P x` denotes {lit}`(x : α) → P x`.
+-/
+
+namespace QUANTIFIERS
+
+example : ∀ n : Nat, n = n := by
+  intro n
+  rfl
+
+end QUANTIFIERS
+
+/-! # Induction
+
+Principle of mathematical induction:
+1. Base case: prove P(0).
+2. Inductive step: assume P(n) is true and prove P(n + 1).
+-/
+
+namespace INDUCTION
+
+example : ∀ n : Nat, n = n := by
+  intro n
+  induction n with
+  | zero      => rfl -- 0 = 0
+  | succ n ih => rfl -- n + 1 = n + 1
+
+end INDUCTION
