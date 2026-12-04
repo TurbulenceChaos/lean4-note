@@ -7,18 +7,31 @@
 [Analysis](https://github.com/teorth/analysis)
 -/
 
-/-! # Analysis I, Section 2.1: The Peano Axioms -/
+/-! # The Peano Axioms -/
 
-namespace SEC_2_1
+namespace PEANO_AXIOMS
 
-/-- Assumption 2.6 (Existence of natural numbers). -/
+/-- Assumption 2.6 (Existence of natural numbers) -/
 inductive Nat where
   | zero : Nat
   | succ : Nat → Nat
 
 /-- Axiom 2.1 (0 is a natural number) -/
-instance Nat.Zero : Zero Nat := ⟨ zero ⟩ -- { zero := Nat.zero }
+instance : Zero Nat where
+  zero := Nat.zero
 
 #check (0 : Nat)
 
-end SEC_2_1
+/-! Axiom 2.2 (Successor of a natural number is a natural number) -/
+#check fun (n : Nat) => Nat.succ n
+
+/-- Definition 2.1.3 (Definition of 0, 1, 2, etc.) -/
+instance : OfNat Nat n where
+  ofNat :=
+    let rec nat (n : _root_.Nat) : Nat :=
+      match n with
+      | 0     => Nat.zero
+      | k + 1 => Nat.succ (nat k)
+    nat n
+
+end PEANO_AXIOMS

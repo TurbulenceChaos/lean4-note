@@ -40,6 +40,11 @@ Definitions and functions are defined using the {lit}`def` keyword.
 
 namespace DEFINITIONS
 
+/-! ## Define Types -/
+abbrev N : Type := Nat
+
+#check (2 : N)
+
 /-! ## Functions -/
 
 def max (n m : Nat) : Nat :=
@@ -52,10 +57,14 @@ def max (n m : Nat) : Nat :=
 /-- Function arrows associate to the right. -/
 example : Nat -> (Nat -> Nat) := max
 
-/-! ## Define Types -/
-abbrev N : Type := Nat
+/-! ## Anonymous Functions -/
 
-#check (2 : N)
+#eval (fun (x : Nat) => 2 * x) 1
+
+/-! ## Local Definitions
+
+Recursive let definitions must be indicated by {lit}`let rec`.
+-/
 
 end DEFINITIONS
 
@@ -64,21 +73,24 @@ namespace STRUCTURES
 
 structure Point where
   x : Float -- accessor function Point.x
-  y : Float -- accessor function Point.y
+  y : Float
 
 /-- Provide values for structure field inside of curly braces. -/
 def origin : Point := { x := 0.0, y := 0.0 }
 
+/-- Positional structure arguments. -/
+def p : Point := ⟨1, 0⟩
+
 def distance (p1 p2 : Point) : Float :=
   Float.sqrt (p2.x - p1.x) ^ 2 + (p2.y - p1.y) ^ 2
 
-#eval distance { x := 1, y := 0 : Point} origin
+#eval distance origin p
 
 /-- Update structure. -/
 def zeroX (p : Point) : Point :=
   {p with x := 0}
 
-#eval zeroX { x := 1, y:= 2 }
+#eval zeroX p
 
 /-! Default constructor name is {lit}`mk`. -/
 
