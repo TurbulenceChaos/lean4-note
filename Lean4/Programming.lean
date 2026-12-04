@@ -218,3 +218,22 @@ instance : OfNat Pos 2 where
 #eval (2 : Pos)
 
 end CLASSES
+
+/-! # Propositions
+
+A proposition is a statement that can be true or false.
+-/
+
+namespace PROPOSITIONS
+
+example : 1 + 1 = 2 := rfl
+
+/-! ## Tactics -/
+
+example : 1 + 1 = 2 := by decide
+
+example : 1 + 1 = 2 := by simp
+
+end PROPOSITIONS
+
+/-! # Recursion and Induction -/

@@ -63,4 +63,12 @@ theorem Nat.six_ne_two : (6 : Nat) ≠ (2 : Nat) := by
   apply Nat.succ_ne_succ
   exact Nat.four_ne
 
+/-- Axiom 2.5 (Principle of mathematical induction) -/
+theorem Nat.induction (P : Nat → Prop) (hbase : P 0) (hind : ∀ n, P n → P (Nat.succ n)) :
+  ∀ n, P n := by
+  intro n
+  induction n with
+  | zero      => exact hbase
+  | succ n ih => exact hind _ ih
+
 end PEANO_AXIOMS
