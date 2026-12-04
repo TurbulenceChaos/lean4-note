@@ -73,4 +73,20 @@ theorem Nat.induction (P : Nat → Prop)
   | zero      => exact hbase
   | succ n ih => exact hind n ih -- ih is P n
 
+/-- Recursion. -/
+abbrev Nat.recurse (f : Nat → Nat → Nat) (c : Nat) : Nat → Nat := fun n => match n with
+  | 0          => c
+  | Nat.succ k => f k (Nat.recurse f c k)
+
+theorem Nat.recurse_zero (f : Nat → Nat → Nat) (c : Nat) :
+  Nat.recurse f c 0 = c := by rfl
+
+theorem Nat.recurse_succ (f : Nat → Nat → Nat) (c : Nat) (n : Nat) :
+  Nat.recurse f c (Nat.succ n) = f n (Nat.recurse f c n) := by rfl
+
+/-- Proposition 2.1.16 (recursive definitions) -/
+theorem Nat.eq_recurse (f : Nat → Nat → Nat) (c : Nat) (a : Nat → Nat) :
+(a 0 = c ∧ ∀ n, a (Nat.succ n) = f n (a n)) ↔ a = Nat.recurse f c := by
+  sorry
+
 end PEANO_AXIOMS

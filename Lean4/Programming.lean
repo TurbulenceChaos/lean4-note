@@ -1,7 +1,9 @@
 /-!
 # Introduction
 
-[Lean](https://lean-lang.org/functional_programming_in_lean/)
+References:
+-[Functional Programming in Lean](https://lean-lang.org/functional_programming_in_lean/)
+-[Theorem Proving in Lean](https://lean-lang.org/theorem_proving_in_lean4/)
 
 Tools:
 - {lit}`elan`: manager
@@ -234,20 +236,21 @@ example : 1 + 1 = 2 := by decide
 
 example : 1 + 1 = 2 := by simp
 
-end PROPOSITIONS
-
-/-!
-# Connectives
+/-! ## Logic
 
 Logical connectives:
-- and {lit}`A ∧ B`
-- or {lit}`A ∨ B`
-- not {lit}`¬A`
+- True
+- False
+- And   {lit}`A ∧ B`
+- Or    {lit}`A ∨ B`
+- Not   {lit}`¬A`
+- imply {lit}`A → B`
+- Iff   {lit}`A ↔ B`
 -/
 
-/-! # Quantifiers
+end PROPOSITIONS
 
-[Universal quantifier](https://lean-lang.org/theorem_proving_in_lean4/Quantifiers-and-Equality/)
+/-! # Quantifiers
 
 {lit}`∀ x : α, P x` denotes {lit}`(x : α) → P x`.
 -/
