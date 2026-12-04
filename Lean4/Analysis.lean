@@ -1,5 +1,5 @@
--- module
--- import Mathlib.Tactic
+module
+import Mathlib.Tactic
 
 /-!
 # Introduction
@@ -26,12 +26,41 @@ instance : Zero Nat where
 #check fun (n : Nat) => Nat.succ n
 
 /-- Definition 2.1.3 (Definition of 0, 1, 2, etc.) -/
-instance : OfNat Nat n where
+instance {n : _root_.Nat} : OfNat Nat n where
   ofNat :=
     let rec nat (n : _root_.Nat) : Nat :=
       match n with
       | 0     => Nat.zero
       | k + 1 => Nat.succ (nat k)
     nat n
+
+/-! Proposition 2.1.4 (3 is a natural number) -/
+#check (3 : Nat)
+
+/-- Axiom 2.3 (0 is not the successor of any natural number) -/
+theorem Nat.succ_ne (n : Nat) : Nat.succ n ≠ (0 : Nat) := by
+  by_contra h
+  injection h
+
+/-- Proposition 2.1.6 (4 is not equal to 0) -/
+theorem Nat.four_ne : (4 : Nat) ≠ (0 : Nat) := by
+  change Nat.succ (3 : Nat) ≠ (0 : Nat)
+  exact Nat.succ_ne _
+
+/-- Axiom 2.4 (Different natural numbers have different successors) -/
+theorem Nat.succ_cancel {n m : Nat} (h : Nat.succ n = Nat.succ m) : n = m := by
+  injection h
+
+theorem Nat.succ_ne_succ {n m : Nat} (h : n ≠ m) : Nat.succ n ≠ Nat.succ m := by
+  contrapose h
+  exact Nat.succ_cancel h
+
+/-- Proposition 2.1.8 (Six is not equal to two) -/
+theorem Nat.six_ne_two : (6 : Nat) ≠ (2 : Nat) := by
+  change Nat.succ 5 ≠ Nat.succ 1
+  apply Nat.succ_ne_succ
+  change Nat.succ 4 ≠ Nat.succ 0
+  apply Nat.succ_ne_succ
+  exact Nat.four_ne
 
 end PEANO_AXIOMS

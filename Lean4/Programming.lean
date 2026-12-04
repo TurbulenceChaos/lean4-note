@@ -55,11 +55,11 @@ def max (n m : Nat) : Nat :=
 #eval max 1 2
 
 /-- Function arrows associate to the right. -/
-example : Nat -> (Nat -> Nat) := max
+example : Nat → (Nat → Nat) := max
 
 /-! ## Anonymous Functions -/
 
-#eval (fun (x : Nat) => 2 * x) 1
+#eval (fun (n : Nat) => 2 * n) 1
 
 /-! ## Local Definitions
 
