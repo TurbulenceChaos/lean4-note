@@ -2,8 +2,8 @@
 # Introduction
 
 References:
--[Functional Programming in Lean](https://lean-lang.org/functional_programming_in_lean/)
--[Theorem Proving in Lean](https://lean-lang.org/theorem_proving_in_lean4/)
+- [Functional Programming in Lean](https://lean-lang.org/functional_programming_in_lean/)
+- [Theorem Proving in Lean](https://lean-lang.org/theorem_proving_in_lean4/)
 
 Tools:
 - {lit}`elan`: manager
