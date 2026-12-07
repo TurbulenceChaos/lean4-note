@@ -87,6 +87,19 @@ theorem Nat.recurse_succ (f : Nat → Nat → Nat) (c : Nat) (n : Nat) :
 /-- Proposition 2.1.16 (recursive definitions) -/
 theorem Nat.eq_recurse (f : Nat → Nat → Nat) (c : Nat) (a : Nat → Nat) :
 (a 0 = c ∧ ∀ n, a (Nat.succ n) = f n (a n)) ↔ a = Nat.recurse f c := by
-  sorry
+  constructor
+  . intro ⟨ h0, hsucc ⟩
+    apply funext
+    apply Nat.induction
+    . exact h0
+    . intro n ih
+      rw [hsucc n]
+      rw [Nat.recurse_succ]
+      rw [ih]
+  . intro h
+    rw [h]
+    constructor
+    . exact Nat.recurse_zero f c
+    . exact Nat.recurse_succ f c
 
 end PEANO_AXIOMS

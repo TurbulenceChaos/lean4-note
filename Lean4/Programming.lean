@@ -264,20 +264,19 @@ variable (p q : Prop)
 
 example : p ∧ q ↔ q ∧ p := by
   apply Iff.intro
-  . intro h
-    exact And.intro h.right h.left
-  . intro h
-    exact And.intro h.right h.left
+  intro ⟨ hp, hq ⟩ -- ⟨⟩ for ∧, ∨
+  exact And.intro hq hp
+  intro ⟨ hq, hp ⟩
+  exact And.intro hp hq
 
 /-- Tactics must be indented equally to stay in the same tactic block,
 or use "." to structure the proof. -/
-example : p → q → p ∧ q ∧ p := by -- p ∧ (q ∧ p)
-  intro hp hq
+example : p ∧ q ↔ q ∧ p := by
   constructor
-  . exact hp
-  . constructor
-    . exact hq
-    . exact hp
+  . intro h
+    exact And.intro h.right h.left
+  . intro h
+    exact And.intro h.right h.left
 
 end PROPOSITIONS
 
@@ -297,3 +296,14 @@ example : ∀ n : Nat, n = n := by
   | succ n ih => rfl -- n + 1 = n + 1
 
 end INDUCTION
+
+/-! # Function Extensionality -/
+
+namespace FUNC_EXT
+
+example (f : Nat → Nat) : f = f := by
+  apply funext
+  intro x
+  rfl
+
+end FUNC_EXT
