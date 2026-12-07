@@ -279,3 +279,36 @@ example : ∀ n : Nat, n = n := by
   | succ n ih => rfl -- n + 1 = n + 1
 
 end INDUCTION
+
+/-!
+# Tactics
+
+- {lit}`apply` : create subgoals
+- {lit}`exact` : close current goal
+- {lit}`intro` : introduce hypothesis for →, ↔
+- {lit}`constructor` : create subgoals for ∧, ↔
+
+Tactics must be indented equally to stay in the same tactic block,
+or use "." to structure the proof.
+-/
+
+namespace TACTICS
+
+variable (p q : Prop)
+
+example (hp : p) (hq : q) : p ∧ q ∧ p := by
+  apply And.intro
+  exact hp
+  apply And.intro
+  exact hq
+  exact hp
+
+example : p → q → p ∧ q ∧ p := by
+  intro hp hq
+  constructor
+  . exact hp
+  . constructor
+    . exact hq
+    . exact hp
+
+end TACTICS
