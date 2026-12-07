@@ -287,9 +287,6 @@ end INDUCTION
 - {lit}`exact` : close current goal
 - {lit}`intro` : introduce hypothesis for →, ↔
 - {lit}`constructor` : create subgoals for ∧, ↔
-
-Tactics must be indented equally to stay in the same tactic block,
-or use "." to structure the proof.
 -/
 
 namespace TACTICS
@@ -303,6 +300,8 @@ example (hp : p) (hq : q) : p ∧ q ∧ p := by
   exact hq
   exact hp
 
+/-- Tactics must be indented equally to stay in the same tactic block,
+or use "." to structure the proof. -/
 example : p → q → p ∧ q ∧ p := by
   intro hp hq
   constructor

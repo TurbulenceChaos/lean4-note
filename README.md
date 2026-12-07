@@ -1,6 +1,6 @@
 # Lean4 Note
 
-A Lean4 note built with Verso's Manual genre.
+A [Lean4 note](https://turbulencechaos.github.io/lean4-note/) built with Verso's Manual genre.
 
 Build with:
 
