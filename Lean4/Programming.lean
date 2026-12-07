@@ -230,12 +230,6 @@ namespace PROPOSITIONS
 
 example : 1 + 1 = 2 := rfl
 
-/-! ## Tactics -/
-
-example : 1 + 1 = 2 := by decide
-
-example : 1 + 1 = 2 := by simp
-
 /-! ## Logic
 
 Logical connectives:
@@ -248,20 +242,44 @@ Logical connectives:
 - Iff   {lit}`A ↔ B`
 -/
 
-end PROPOSITIONS
-
-/-! # Quantifiers
+/-! ## Quantifiers
 
 {lit}`∀ x : α, P x` denotes {lit}`(x : α) → P x`.
 -/
-
-namespace QUANTIFIERS
 
 example : ∀ n : Nat, n = n := by
   intro n
   rfl
 
-end QUANTIFIERS
+/-!
+## Tactics
+
+- {lit}`apply` : create subgoals
+- {lit}`exact` : close current goal
+- {lit}`intro` : introduce hypothesis for →, ↔
+- {lit}`constructor` : create subgoals for ∧, ↔
+-/
+
+variable (p q : Prop)
+
+example : p ∧ q ↔ q ∧ p := by
+  apply Iff.intro
+  . intro h
+    exact And.intro h.right h.left
+  . intro h
+    exact And.intro h.right h.left
+
+/-- Tactics must be indented equally to stay in the same tactic block,
+or use "." to structure the proof. -/
+example : p → q → p ∧ q ∧ p := by -- p ∧ (q ∧ p)
+  intro hp hq
+  constructor
+  . exact hp
+  . constructor
+    . exact hq
+    . exact hp
+
+end PROPOSITIONS
 
 /-! # Induction
 
@@ -279,35 +297,3 @@ example : ∀ n : Nat, n = n := by
   | succ n ih => rfl -- n + 1 = n + 1
 
 end INDUCTION
-
-/-!
-# Tactics
-
-- {lit}`apply` : create subgoals
-- {lit}`exact` : close current goal
-- {lit}`intro` : introduce hypothesis for →, ↔
-- {lit}`constructor` : create subgoals for ∧, ↔
--/
-
-namespace TACTICS
-
-variable (p q : Prop)
-
-example (hp : p) (hq : q) : p ∧ q ∧ p := by
-  apply And.intro
-  exact hp
-  apply And.intro
-  exact hq
-  exact hp
-
-/-- Tactics must be indented equally to stay in the same tactic block,
-or use "." to structure the proof. -/
-example : p → q → p ∧ q ∧ p := by
-  intro hp hq
-  constructor
-  . exact hp
-  . constructor
-    . exact hq
-    . exact hp
-
-end TACTICS
