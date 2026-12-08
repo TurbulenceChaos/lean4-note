@@ -7,9 +7,9 @@ import Mathlib.Tactic
 [Analysis](https://github.com/teorth/analysis)
 -/
 
-/-! # The Peano Axioms -/
+namespace CHAPTER2
 
-namespace PEANO_AXIOMS
+/-! # The Peano Axioms -/
 
 /-- Assumption 2.6 (Existence of natural numbers) -/
 inductive Nat where
@@ -74,7 +74,7 @@ theorem Nat.induction (P : Nat → Prop)
   | succ n ih => exact hind n ih -- ih is P n
 
 /-- Recursion. -/
-abbrev Nat.recurse (f : Nat → Nat → Nat) (c : Nat) : Nat → Nat := fun n => match n with
+def Nat.recurse (f : Nat → Nat → Nat) (c : Nat) : Nat → Nat := fun n => match n with
   | 0          => c
   | Nat.succ k => f k (Nat.recurse f c k)
 
@@ -113,4 +113,46 @@ theorem Nat.recurse_unique (f : Nat → Nat → Nat) (c : Nat) :
   intro a
   exact (Nat.eq_recurse f c a).mp
 
-end PEANO_AXIOMS
+/-! # Addition -/
+
+/-- Definition 2.2.1 (Addition of natural numbers) -/
+def Nat.add (n m : Nat) : Nat := Nat.recurse (fun _ sum => Nat.succ sum) m n
+
+instance : Add Nat where
+  add := Nat.add
+
+theorem Nat.zero_add (m : Nat) : 0 + m = m := rfl
+
+theorem Nat.succ_add (n m : Nat) : (Nat.succ n) + m = Nat.succ (n + m) := rfl
+
+theorem Nat.one_add (m : Nat) : 1 + m = Nat.succ m := rfl
+
+theorem Nat.two_add (m : Nat) : 2 + m = Nat.succ (Nat.succ m) := rfl
+
+/-- Lemma 2.2.2 (n + 0 = n) -/
+lemma Nat.add_zero (n : Nat) : n + 0 = n := by
+  revert n
+  apply Nat.induction
+  . exact Nat.zero_add 0
+  . intro n ih
+    rw [Nat.succ_add]
+    rw [ih]
+
+/-- Lemma 2.2.3 (n + (m++) = (n+m)++) -/
+lemma Nat.add_succ (n m : Nat) : n + (Nat.succ m) = Nat.succ (n + m) := by
+  revert n
+  apply Nat.induction
+  . rw [Nat.zero_add]
+    rw [Nat.zero_add]
+  . intro n ih
+    rw [Nat.succ_add]
+    rw [Nat.succ_add]
+    rw [ih]
+
+/-- n++ = n + 1 -/
+theorem Nat.succ_eq_add_one (n : Nat) : Nat.succ n = n + 1 := by
+  rw [show 1 = Nat.succ 0 from rfl]
+  rw [Nat.add_succ]
+  rw [Nat.add_zero]
+
+end CHAPTER2

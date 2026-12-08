@@ -283,6 +283,12 @@ example : ∃! n : Nat, n = 2 := by
 - {lit}`exact` : close current goal
 - {lit}`intro` : introduce hypothesis for →, ↔
 - {lit}`constructor` : create subgoals for ∧, ↔
+- {lit}`rw` : apply substitution to goals
+- {lit}`show` : rewrite a goal
+- {lit}`simp` : rewrite subterms in expr
+- {lit}`revert` : inverse of {lit}`intro`
+
+{lit}`@[simp] theorem ...` declares theorem to have the {lit}`[simp]` attribute.
 -/
 
 variable (p q : Prop)
@@ -302,6 +308,16 @@ example : p ∧ q ↔ q ∧ p := by
     exact And.intro h.right h.left
   . intro h
     exact And.intro h.right h.left
+
+example (n : Nat) : 1 + n = Nat.succ n := by
+  rw [show 1 = Nat.succ 0 from rfl]
+  rw [Nat.succ_add]
+  rw [Nat.zero_add]
+
+example (n : Nat) : n = n := by
+  revert n
+  intro n'
+  rfl
 
 end PROPOSITIONS
 
