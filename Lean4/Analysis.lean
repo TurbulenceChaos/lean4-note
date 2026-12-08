@@ -65,8 +65,8 @@ theorem Nat.six_ne_two : (6 : Nat) ≠ (2 : Nat) := by
 
 /-- Axiom 2.5 (Principle of mathematical induction) -/
 theorem Nat.induction (P : Nat → Prop)
-(hbase : P 0)
-(hind : ∀ n, P n → P (Nat.succ n)) : -- (n : Nat) → P n → P n.succ
+  (hbase : P 0)
+  (hind : ∀ n, P n → P (Nat.succ n)) : -- (n : Nat) → P n → P n.succ
   ∀ n, P n := by
   intro n
   induction n with
@@ -86,7 +86,7 @@ theorem Nat.recurse_succ (f : Nat → Nat → Nat) (c : Nat) (n : Nat) :
 
 /-- Proposition 2.1.16 (recursive definitions) -/
 theorem Nat.eq_recurse (f : Nat → Nat → Nat) (c : Nat) (a : Nat → Nat) :
-(a 0 = c ∧ ∀ n, a (Nat.succ n) = f n (a n)) ↔ a = Nat.recurse f c := by
+  (a 0 = c ∧ ∀ n, a (Nat.succ n) = f n (a n)) ↔ a = Nat.recurse f c := by
   constructor
   . intro ⟨ h0, hsucc ⟩
     apply funext
@@ -101,5 +101,16 @@ theorem Nat.eq_recurse (f : Nat → Nat → Nat) (c : Nat) (a : Nat → Nat) :
     constructor
     . exact Nat.recurse_zero f c
     . exact Nat.recurse_succ f c
+
+theorem Nat.recurse_unique (f : Nat → Nat → Nat) (c : Nat) :
+  ∃! (a : Nat → Nat), a 0 = c ∧ ∀ n, a (Nat.succ n) = f n (a n) := by
+  apply ExistsUnique.intro (Nat.recurse f c)
+  -- existence
+  . constructor
+    . exact Nat.recurse_zero f c
+    . exact Nat.recurse_succ f c
+  -- uniqueness
+  intro a
+  exact (Nat.eq_recurse f c a).mp
 
 end PEANO_AXIOMS

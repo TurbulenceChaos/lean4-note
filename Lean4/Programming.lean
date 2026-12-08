@@ -1,3 +1,6 @@
+module
+import Mathlib.Tactic
+
 /-!
 # Introduction
 
@@ -240,16 +243,38 @@ Logical connectives:
 - Not   {lit}`¬A`
 - imply {lit}`A → B`
 - Iff   {lit}`A ↔ B`
+
+Iff.mp A ↔ B => A → B
 -/
 
 /-! ## Quantifiers
 
-{lit}`∀ x : α, P x` denotes {lit}`(x : α) → P x`.
+- {lit}`∀ x : α, P x` denotes {lit}`(x : α) → P x`.
+- {lit}`∃ x : α, P x` denotes {lit}`fun (x : α) => P x`.
 -/
 
 example : ∀ n : Nat, n = n := by
   intro n
   rfl
+
+example : ∃ n : Nat, n = 2 := by
+  use 2
+
+/-- {lit}`∃! x : α, P x` denotes {lit}`∃ x : α, P x ∧ ∀ y, P y → y = x` -/
+example : ∃! n : Nat, n = 2 := by
+  use 2
+  constructor
+  -- existence
+  . rfl
+  -- uniqueness
+  . intro y hy
+    exact hy
+
+example : ∃! n : Nat, n = 2 := by
+  apply ExistsUnique.intro 2
+  . rfl
+  . intro y hy
+    exact hy
 
 /-!
 ## Tactics
@@ -297,7 +322,10 @@ example : ∀ n : Nat, n = n := by
 
 end INDUCTION
 
-/-! # Function Extensionality -/
+/-! # Function Extensionality
+
+{lit}`funext` : two funcs are equal if they map equal inputs to equal outputs.
+-/
 
 namespace FUNC_EXT
 
