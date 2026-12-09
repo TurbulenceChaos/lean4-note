@@ -7,35 +7,41 @@ import Mathlib.Tactic
 References:
 - [Functional Programming in Lean](https://lean-lang.org/functional_programming_in_lean/)
 - [Theorem Proving in Lean](https://lean-lang.org/theorem_proving_in_lean4/)
-
-Tools:
-- {lit}`elan`: manager
-- {lit}`lake`: compiler
+- [Lean4 Reference](https://lean-lang.org/doc/reference/latest/)
 -/
 
 /-!
-# Types
+# Simple Type Theory
 
 Every expression in Lean must have a type.
 
-{lean}`Nat` is the default type for non-negative integer literals.
+- {lean}`Nat` is the default type for non-negative integer literals.
+- {lean}`Int`
+- {lean}`String`
+
+Simple type theory can build new types out of others.
+-/
+
+#check Nat → Nat -- func
+
+#check Nat × Nat -- Cartesian product
+
+#check Nat → Nat → Nat
+
+#check Nat → (Nat → Nat) -- arrows associate to the right
+
+/-! # Dependent Type Theory
+
+Simple types themselves are objects.
 -/
 
 #check Nat
 
-#eval 1 - 2
+#check Type -- abbrev for Type 0
 
-#check Int
+universe u
 
-#eval (1 - 2 : Int)
-
-#check Float
-
-#eval 1.0 - 2.0
-
-#check String
-
-#eval String.append "Hello" " Lean"
+#check Type u
 
 /-!
 # Definitions
@@ -43,9 +49,17 @@ Every expression in Lean must have a type.
 Definitions and functions are defined using the {lit}`def` keyword.
 -/
 
-namespace DEFINITIONS
+namespace DEF
+
+/-! ## Declare Objects -/
+
+/-- declare new constant symbols -/
+def n : Nat := 1
+
+#check n
 
 /-! ## Define Types -/
+
 abbrev N : Type := Nat
 
 #check (2 : N)
@@ -59,19 +73,21 @@ def max (n m : Nat) : Nat :=
 
 #eval max 1 2
 
-/-- Function arrows associate to the right. -/
-example : Nat → (Nat → Nat) := max
+/-! ## Anonymous Functions
 
-/-! ## Anonymous Functions -/
+{lit}`fun` or {lit}`λ`.
+-/
 
-#eval (fun (n : Nat) => 2 * n) 1
+#eval (fun (x : Nat) => x + x) 1
 
 /-! ## Local Definitions
 
 Recursive let definitions must be indicated by {lit}`let rec`.
 -/
 
-end DEFINITIONS
+#eval let f (x : Nat) : Nat := x + x; f 1
+
+end DEF
 
 /-! # Structures -/
 namespace STRUCTURES
@@ -351,3 +367,10 @@ example (f : Nat → Nat) : f = f := by
   rfl
 
 end FUNC_EXT
+
+/-!
+# Tools
+
+- {lit}`elan`: manager
+- {lit}`lake`: compiler
+-/

@@ -28,11 +28,13 @@ instance : Zero Nat where
 /-- Definition 2.1.3 (Definition of 0, 1, 2, etc.) -/
 instance {n : _root_.Nat} : OfNat Nat n where
   ofNat :=
-    let rec nat (n : _root_.Nat) : Nat :=
+    let rec Nat.rec (n : _root_.Nat) : Nat :=
       match n with
       | 0     => Nat.zero
-      | k + 1 => Nat.succ (nat k)
-    nat n
+      | k + 1 => Nat.succ (Nat.rec k)
+    Nat.rec n
+
+#check _root_.Nat.rec
 
 /-! Proposition 2.1.4 (3 is a natural number) -/
 #check (3 : Nat)
@@ -154,5 +156,73 @@ theorem Nat.succ_eq_add_one (n : Nat) : Nat.succ n = n + 1 := by
   rw [show 1 = Nat.succ 0 from rfl]
   rw [Nat.add_succ]
   rw [Nat.add_zero]
+
+/-- Proposition 2.2.4 (Addition is commutative) -/
+theorem Nat.add_comm (n m : Nat) : n + m = m + n := by
+  revert n
+  apply Nat.induction
+  . rw [Nat.zero_add]
+    rw [Nat.add_zero]
+  . intro n ih
+    rw [Nat.succ_add]
+    rw [Nat.add_succ]
+    rw [ih]
+
+/-- Proposition 2.2.5 (Addition is associative) -/
+theorem Nat.add_assoc (a b c : Nat) : (a + b) + c = a + (b + c) := by
+  revert a
+  apply Nat.induction
+  . rw [Nat.zero_add]
+    rw [Nat.zero_add]
+  . intro n ih
+    rw [Nat.succ_add]
+    rw [Nat.succ_add]
+    rw [Nat.succ_add]
+    rw [ih]
+
+/-- Proposition 2.2.6 (Cancellation law) -/
+theorem Nat.add_left_cancel (a b c : Nat) (habc : a + b = a + c) : b = c := by
+  revert a
+  apply Nat.induction
+  . intro hbc
+    rw [Nat.zero_add] at hbc
+    rw [Nat.zero_add] at hbc
+    rw [hbc]
+  . intro n ih hbc
+    rw [Nat.succ_add] at hbc
+    rw [Nat.succ_add] at hbc
+    replace hbc := Nat.succ_cancel hbc
+    exact ih hbc
+
+/-- Definition 2.2.7 (Positive natural number) -/
+def Nat.isPos (n : Nat) : Prop := n ≠ 0
+
+theorem Nat.isPos_iff (n : Nat) : n.isPos ↔ n ≠ 0 := by rfl
+
+/-- Proposition 2.2.8 (Positive plus natural number is positive) -/
+theorem Nat.add_pos_left (a b : Nat) (ha : a.isPos) : (a + b).isPos := by
+  revert b
+  apply Nat.induction
+  . rw [Nat.add_zero]
+    exact ha
+  . intro n ih
+    rw [Nat.add_succ]
+    exact Nat.succ_ne _
+
+theorem Nat.add_pos_right (a b : Nat) (ha : a.isPos) : (b + a).isPos := by
+  rw [add_comm]
+  exact Nat.add_pos_left _ _ ha
+
+/-- Proposition 2.2.9 (If sum vanish, then summands vanish) -/
+theorem Nat.add_eq_zero (a b : Nat) (hab : a + b = 0) : a = 0 ∧ b = 0 := by
+  by_contra h
+  simp only [not_and_or, ← ne_eq] at h
+  obtain ha | hb := h
+  . rw [← Nat.isPos_iff] at ha
+    observe : (a + b).isPos -- have
+    contradiction
+  . rw [← Nat.isPos_iff] at hb
+    observe : (a + b).isPos
+    contradiction
 
 end CHAPTER2
