@@ -305,14 +305,14 @@ example (α : Type) (p q : α → Prop) :
 
 example : ∃ x : Nat, x > 0 :=
   have h : 1 > 0 := Nat.zero_lt_succ 0
-  Exists.intro 1 h
+  ⟨1, h⟩ -- Exists.intro 1 h
 
 example (α : Type) (p q : α → Prop) (h : ∃ x, p x ∧ q x) :
   ∃ x, q x ∧ p x :=
   Exists.elim h
   (fun w : α =>
   fun hw : p w ∧ q w =>
-  Exists.intro w (And.intro hw.right hw.left))
+  ⟨w, hw.right, hw.left⟩) -- ⟨w, ⟨hw.right, hw.left⟩⟩
 
 /-!
 ## Equality
@@ -357,47 +357,52 @@ example (a b c d e : Nat)
 /-!
 ## Tactics
 
+- {lit}`apply`  : apply an expr with zero or more argus and create new goals for remaining argus
+- {lit}`exact`  : variant of {lit}`apply` which signals that expr should fill the goal exactly
 - {lit}`rw`     : rewrite goal
 - {lit}`simp`   : rewrite goal by applying given identities repeatedly
- - {lit}`@[simp] theorem ...` declares theorem to have the {lit}`[simp]` attribute.
-- {lit}`show`   : rewrite goal
-- {lit}`apply`  : create subgoals
-- {lit}`exact`  : close current goal
-- {lit}`intro`  : introduce hypothesis for →, ↔
+ - {lit}`@[simp] theorem ...` declares theorem to have {lit}`[simp]` attribute
+- {lit}`intro`  : introduce hypothesis for →, ↔, ∧, ∨
 - {lit}`revert` : inverse of {lit}`intro`
-- {lit}`constructor` : create subgoals for ∧, ↔
-- {lit}`funext` : two funcs are equal if they map equal inputs to equal outputs.
+- {lit}`show`   : declare type of goal to be solved or rewrite goal
+- {lit}`constructor` : apply unique constructor for conjunction for ∧, ↔
 -/
 
 variable (p q : Prop)
 
-example : p ∧ q ↔ q ∧ p := by
-  apply Iff.intro
-  intro ⟨ hp, hq ⟩ -- ⟨⟩ for ∧, ∨
-  exact And.intro hq hp
-  intro ⟨ hq, hp ⟩
-  exact And.intro hp hq
-
 /-- Tactics must be indented equally to stay in the same tactic block,
 or use "." to structure the proof. -/
 example : p ∧ q ↔ q ∧ p := by
-  constructor
-  . intro h
-    exact And.intro h.right h.left
-  . intro h
-    exact And.intro h.right h.left
+  apply Iff.intro
+  . intro ⟨hp, hq⟩
+    exact ⟨hq, hp⟩
+  . intro ⟨hq, hp⟩
+    exact ⟨hp, hq⟩
 
-example (n : Nat) : 1 + n = Nat.succ n := by
-  rw [show 1 = Nat.succ 0 from rfl]
-  rw [Nat.succ_add]
-  rw [Nat.zero_add]
+example (x : Nat) : x = x := by
+  revert x
+  intro y
+  rfl
 
-example (n : Nat) : n = n := by
-  revert n
-  intro n'
+example (n : Nat) : n + 1 = Nat.succ n := by
+  show Nat.succ n = Nat.succ n
   rfl
 
 end PROP
+
+/-! # Function Extensionality
+
+{lit}`funext` : two functions are equal if they map equal inputs to equal outputs.
+-/
+
+namespace FUNC_EXT
+
+example (f : Nat → Nat) : f = f := by
+  apply funext
+  intro x
+  rfl
+
+end FUNC_EXT
 
 /-!
 # Tools
