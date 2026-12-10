@@ -30,7 +30,8 @@ Simple type theory can build new types out of others.
 
 #check Nat → (Nat → Nat) -- arrows associate to the right
 
-/-! # Dependent Type Theory
+/-!
+# Dependent Type Theory
 
 Simple types themselves are objects.
 -/
@@ -73,152 +74,50 @@ def max (n m : Nat) : Nat :=
 
 #eval max 1 2
 
-/-! ## Anonymous Functions
+/-!
+## Anonymous Functions
 
 {lit}`fun` or {lit}`λ`.
 -/
 
 #eval (fun (x : Nat) => x + x) 1
 
-/-! ## Local Definitions
+/-!
+## Local Definitions
 
 Recursive let definitions must be indicated by {lit}`let rec`.
 -/
 
 #eval let f (x : Nat) : Nat := x + x; f 1
 
+/-!
+## Polymorphism
+
+Definitions take types as arguments.
+-/
+
 end DEF
 
-/-! # Structures -/
-namespace STRUCTURES
+/-! # Inductive Types -/
 
-structure Point where
-  x : Float -- accessor function Point.x
-  y : Float
-
-/-- Provide values for structure field inside of curly braces. -/
-def origin : Point := { x := 0.0, y := 0.0 }
-
-/-- Positional structure arguments. -/
-def p : Point := ⟨1, 0⟩
-
-def distance (p1 p2 : Point) : Float :=
-  Float.sqrt (p2.x - p1.x) ^ 2 + (p2.y - p1.y) ^ 2
-
-#eval distance origin p
-
-/-- Update structure. -/
-def zeroX (p : Point) : Point :=
-  {p with x := 0}
-
-#eval zeroX p
-
-/-! Default constructor name is {lit}`mk`. -/
-
-#check Point.mk
-
-/-- Override constructor name. -/
-structure Point3D where
-  point ::
-  x : Float
-  y : Float
-  z : Float
-
-#check Point3D.point
-
-end STRUCTURES
-
-/-! # Datatypes -/
 namespace DATATYPES
 
-/-- Unlike structure, inductive datatypes may have multiple constructors. -/
-inductive Nat where
-  | zero           : Nat -- constructor zero
-  | succ (n : Nat) : Nat -- constructor succ takes an argument named n
+inductive Nat where -- two constructors
+  | zero : Nat
+  | succ : Nat → Nat
 
-def one : Nat := Nat.succ Nat.zero
-
-def two : Nat := Nat.succ one
-
-/-! ## Pattern Matching -/
-
-/-- predecessor.-/
-def pred (n : Nat) : Nat :=
+/-- Define addition func add n m by recursion on n. -/
+def Nat.add (n m : Nat) : Nat :=
   match n with
-  | Nat.zero   => Nat.zero
-  | Nat.succ k => k
+  | Nat.zero   => m
+  | Nat.succ k => Nat.succ (Nat.add k m) -- recursive def
 
-#eval pred two
+instance : Add Nat where
+  add := Nat.add
 
-/-! ## Recursive Functions
+theorem Nat.zero_add (m : Nat) : Nat.zero + m = m := rfl
 
-Definitions that refer to the name being defined are recursive definitions.
--/
-
-def plus (n k : Nat) : Nat :=
-  match k with
-  | Nat.zero    => n
-  | Nat.succ k' => Nat.succ (plus n k')
-
-#eval plus one two
-
-end DATATYPES
-
-/-!
-# Polymorphism
-
-Polymorphism refers to definitions that take types as arguments.
--/
-
-namespace POLYMORPHISM
-
-structure Point (α : Type) where
-  x : α
-  y : α
-
-def origin : Point Nat := { x := 0, y := 0}
-
-/-! ## Linked Lists -/
-
-#check [1, 2, 3]
-
-end POLYMORPHISM
-
-/-! # Classes
-
-A type class describes types that allow a collection of overloadable operations.
-
-An instance provides an implementation of an operation.
--/
-
-namespace CLASSES
-
-class Plus (α : Type) where
-  plus : α → α → α -- overloaded operation
-
-/-- Overload plus for a particular type. -/
-instance : Plus Nat where
-  plus := Nat.add
-
-#eval Plus.plus 1 1
-
-/-! ## Positive Numbers -/
-
-inductive Pos where
-  | one  : Pos
-  | succ : Pos → Pos
-
-def two : Pos := Pos.succ Pos.one
-
-def Pos.plus (n k : Pos) : Pos :=
-  match n with
-  | Pos.one     => Pos.succ k
-  | Pos.succ n' => Pos.succ (Pos.plus n' k)
-
-instance : Plus Pos where
-  plus := Pos.plus
-
-#eval Plus.plus two two
+theorem Nat.succ_add (n m : Nat) : n.succ + m = (n + m).succ := rfl
 
 /-! ## Literal Numbers
 
@@ -228,15 +127,82 @@ Three type classes used to overload numeric literals:
 - {name}`OfNat`
 -/
 
-instance : One Pos where
-  one := Pos.one
+instance : OfNat Nat 1 where
+  ofNat := Nat.succ Nat.zero
 
-#eval (1 : Pos)
+#eval (1 : Nat)
 
-instance : OfNat Pos 2 where
-  ofNat := two
+end DATATYPES
 
-#eval (2 : Pos)
+/-!
+# Induction
+
+Principle of mathematical induction:
+1. Base case: prove P(0).
+2. Inductive step: assume P(n) is true and prove P(n + 1).
+-/
+
+namespace INDUCTION
+
+example : ∀ n : Nat, n = n := by
+  intro n
+  induction n with
+  | zero      => rfl -- 0 = 0
+  | succ n ih => rfl -- n = n → n + 1 = n + 1
+
+end INDUCTION
+
+/-!
+# Structures
+
+A non-recursive inductive type that contains only one constructor is called structure.
+-/
+
+namespace STRUCTURES
+
+structure Point where
+  mk ::     -- default constructor name
+  x : Float -- accessor func
+  y : Float
+
+#eval Point.x { x := 0.0, y := 0.0 }
+
+structure Add (α : Type) where
+  mk ::
+  add : α → α → α
+
+#check @Add.add -- @ denotes func with all arguments explicit
+
+#eval Add.add { add := Nat.add } 1 2
+
+#eval Add.add { add := Float.add } 1.0 2.0
+
+end STRUCTURES
+
+/-! # Type Classes
+
+A type class collects overloadable operations.
+
+An instance provides an implementation of an operation.
+-/
+
+namespace CLASSES
+
+class Add (α : Type) where
+  add : α → α → α -- overloaded operation
+
+#check @Add.add
+
+/-- Overload Add for a particular type. -/
+instance : Add Nat where
+  add := Nat.add
+
+instance : Add Float where
+  add := Float.add
+
+#eval Add.add 0 1
+
+#eval Add.add 1.0 2.0
 
 end CLASSES
 
@@ -245,9 +211,18 @@ end CLASSES
 A proposition is a statement that can be true or false.
 -/
 
-namespace PROPOSITIONS
+namespace PROP
 
-example : 1 + 1 = 2 := rfl
+/-! ## Prop as Types
+
+Proving the theorem is the same as defining an element of the associated type.
+-/
+
+/-- Theorems involving only → can be proved using lambada function. -/
+example (p q : Prop) : p → q → p :=
+  fun hp : p =>
+  fun hq : q =>
+  show p from hp -- specify type explicitly
 
 /-! ## Logic
 
@@ -263,7 +238,8 @@ Logical connectives:
 Iff.mp A ↔ B => A → B
 -/
 
-/-! ## Quantifiers
+/-!
+## Quantifiers
 
 - {lit}`∀ x : α, P x` denotes {lit}`(x : α) → P x`.
 - {lit}`∃ x : α, P x` denotes {lit}`fun (x : α) => P x`.
@@ -303,6 +279,7 @@ example : ∃! n : Nat, n = 2 := by
 - {lit}`show` : rewrite a goal
 - {lit}`simp` : rewrite subterms in expr
 - {lit}`revert` : inverse of {lit}`intro`
+- {lit}`funext` : two funcs are equal if they map equal inputs to equal outputs.
 
 {lit}`@[simp] theorem ...` declares theorem to have the {lit}`[simp]` attribute.
 -/
@@ -335,38 +312,7 @@ example (n : Nat) : n = n := by
   intro n'
   rfl
 
-end PROPOSITIONS
-
-/-! # Induction
-
-Principle of mathematical induction:
-1. Base case: prove P(0).
-2. Inductive step: assume P(n) is true and prove P(n + 1).
--/
-
-namespace INDUCTION
-
-example : ∀ n : Nat, n = n := by
-  intro n
-  induction n with
-  | zero      => rfl -- 0 = 0
-  | succ n ih => rfl -- n + 1 = n + 1
-
-end INDUCTION
-
-/-! # Function Extensionality
-
-{lit}`funext` : two funcs are equal if they map equal inputs to equal outputs.
--/
-
-namespace FUNC_EXT
-
-example (f : Nat → Nat) : f = f := by
-  apply funext
-  intro x
-  rfl
-
-end FUNC_EXT
+end PROP
 
 /-!
 # Tools
