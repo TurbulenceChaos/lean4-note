@@ -98,7 +98,8 @@ Definitions take types as arguments.
 
 end DEF
 
-/-! # Inductive Types -/
+/-!
+# Inductive Types -/
 
 namespace DATATYPES
 
@@ -119,7 +120,8 @@ theorem Nat.zero_add (m : Nat) : Nat.zero + m = m := rfl
 
 theorem Nat.succ_add (n m : Nat) : n.succ + m = (n + m).succ := rfl
 
-/-! ## Literal Numbers
+/-!
+## Literal Numbers
 
 Three type classes used to overload numeric literals:
 - {name}`Zero`
@@ -179,7 +181,8 @@ structure Add (α : Type) where
 
 end STRUCTURES
 
-/-! # Type Classes
+/-!
+# Type Classes
 
 A type class collects overloadable operations.
 
@@ -213,30 +216,52 @@ A proposition is a statement that can be true or false.
 
 namespace PROP
 
-/-! ## Prop as Types
+/-!
+## Prop as Types
 
 Proving the theorem is the same as defining an element of the associated type.
 -/
 
+variable (p q : Prop)
+
 /-- Theorems involving only → can be proved using lambada function. -/
-example (p q : Prop) : p → q → p :=
+example : p → q → p :=
   fun hp : p =>
   fun hq : q =>
   show p from hp -- specify type explicitly
 
-/-! ## Logic
+/-!
+## Logic
 
 Logical connectives:
 - True
 - False
 - And   {lit}`A ∧ B`
 - Or    {lit}`A ∨ B`
-- Not   {lit}`¬A`
+- Not   {lit}`¬A` : A → False
 - imply {lit}`A → B`
 - Iff   {lit}`A ↔ B`
-
-Iff.mp A ↔ B => A → B
 -/
+
+/-- conjunction -/
+example (hp : p) (hq : q) : p ∧ q :=
+  And.intro hp hq
+
+example (h : p ∧ q) : q ∧ p :=
+  ⟨h.right, h.left⟩ -- anonymous constructor notation
+
+/-- disjunction -/
+example (hp : p) : p ∨ q := Or.inl hp
+
+example (hq : q) : p ∨ q := Or.inr hq
+
+example (h : p ∨ q) : q ∨ p :=
+  h.elim (fun hp : p => Or.inr hp) (fun hq : q => Or.inl hq)
+
+/-- negation -/
+example (hpq : p → q) (hnq : ¬q) : ¬p :=
+  fun hp : p =>
+  show False from hnq (hpq hp)
 
 /-!
 ## Quantifiers
