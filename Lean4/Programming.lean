@@ -91,6 +91,12 @@ Recursive let definitions must be indicated by {lit}`let rec`.
 #eval let f (x : Nat) : Nat := x + x; f 1
 
 /-!
+## Implicit Arguments
+
+{lit}`_` fill information automatically
+-/
+
+/-!
 ## Polymorphism
 
 Definitions take types as arguments.
@@ -238,7 +244,7 @@ Logical connectives:
 - False
 - And   {lit}`A ∧ B`
 - Or    {lit}`A ∨ B`
-- Not   {lit}`¬A` : A → False
+- Not   {lit}`¬A`
 - imply {lit}`A → B`
 - Iff   {lit}`A ↔ B`
 -/
@@ -259,54 +265,108 @@ example (h : p ∨ q) : q ∨ p :=
   h.elim (fun hp : p => Or.inr hp) (fun hq : q => Or.inl hq)
 
 /-- negation -/
-example (hpq : p → q) (hnq : ¬q) : ¬p :=
+example (hpq : p → q) (hnq : ¬q) : ¬p := -- p → False
   fun hp : p =>
   show False from hnq (hpq hp)
+
+/-- logical equivalence -/
+example : p ∧ q ↔ q ∧ p :=
+  Iff.intro
+  (fun h : p ∧ q => And.intro h.right h.left)
+  (fun h : q ∧ p => And.intro h.right h.left)
+
+variable (h : p ∧ q ↔ q ∧ p)
+
+#check h.mp
+
+#check h.mpr
+
+/-! ## Auxiliary Subgoals -/
+
+example (h : p ∧ q) : q ∧ p :=
+  have hp : p := h.left
+  have hq : q := h.right
+  And.intro hq hp
 
 /-!
 ## Quantifiers
 
 - {lit}`∀ x : α, P x` denotes {lit}`(x : α) → P x`.
-- {lit}`∃ x : α, P x` denotes {lit}`fun (x : α) => P x`.
+- {lit}`∃ x : α, P x`.
+ - {lean}`Exists.intro`
+ - {lean}`Exists.elim`
 -/
 
-example : ∀ n : Nat, n = n := by
-  intro n
-  rfl
+example (α : Type) (p q : α → Prop) :
+  (∀ x : α, p x ∧ q x) → ∀ y : α, p y :=
+  fun h : ∀ x : α, p x ∧ q x =>
+  fun y : α =>
+  (h y).left
 
-example : ∃ n : Nat, n = 2 := by
-  use 2
+example : ∃ x : Nat, x > 0 :=
+  have h : 1 > 0 := Nat.zero_lt_succ 0
+  Exists.intro 1 h
 
-/-- {lit}`∃! x : α, P x` denotes {lit}`∃ x : α, P x ∧ ∀ y, P y → y = x` -/
-example : ∃! n : Nat, n = 2 := by
-  use 2
-  constructor
-  -- existence
-  . rfl
-  -- uniqueness
-  . intro y hy
-    exact hy
+example (α : Type) (p q : α → Prop) (h : ∃ x, p x ∧ q x) :
+  ∃ x, q x ∧ p x :=
+  Exists.elim h
+  (fun w : α =>
+  fun hw : p w ∧ q w =>
+  Exists.intro w (And.intro hw.right hw.left))
 
-example : ∃! n : Nat, n = 2 := by
-  apply ExistsUnique.intro 2
-  . rfl
-  . intro y hy
-    exact hy
+/-!
+## Equality
+
+- {lean}`Eq.refl _` or {lean}`rfl`
+- {lean}`Eq.symm`
+- {lean}`Eq.trans`
+- {lean}`Eq.subst`
+- {lean}`congrArg`
+- {lean}`congrFun`
+- {lean}`congr`
+-/
+
+example : 2 + 3 = 5 := rfl
+
+example (α : Type) (a b c d : α)
+  (hab : a = b) (hcb : c = b) (hcd : c = d) :
+  a = d :=
+  have hbc : b = c := hcb.symm
+  have hac : a = c := hab.trans hbc
+  hac.trans hcd
+
+example (α : Type) (a b : α) (p : α → Prop)
+  (h1 : a = b) (h2 : p a) : p b :=
+  h1 ▸ h2 -- Eq.subst h1 h2
+
+/-! ## Calculational Proofs -/
+
+example (a b c d e : Nat)
+  (h1 : a = b)
+  (h2 : b = c + 1)
+  (h3 : c = d)
+  (h4 : e = 1 + d) :
+  a = e :=
+  calc
+    a = b     := h1
+    _ = c + 1 := h2
+    _ = d + 1 := congrArg Nat.succ h3
+    _ = 1 + d := Nat.add_comm d 1
+    _ = e     := Eq.symm h4
 
 /-!
 ## Tactics
 
-- {lit}`apply` : create subgoals
-- {lit}`exact` : close current goal
-- {lit}`intro` : introduce hypothesis for →, ↔
-- {lit}`constructor` : create subgoals for ∧, ↔
-- {lit}`rw` : apply substitution to goals
-- {lit}`show` : rewrite a goal
-- {lit}`simp` : rewrite subterms in expr
+- {lit}`rw`     : rewrite goal
+- {lit}`simp`   : rewrite goal by applying given identities repeatedly
+ - {lit}`@[simp] theorem ...` declares theorem to have the {lit}`[simp]` attribute.
+- {lit}`show`   : rewrite goal
+- {lit}`apply`  : create subgoals
+- {lit}`exact`  : close current goal
+- {lit}`intro`  : introduce hypothesis for →, ↔
 - {lit}`revert` : inverse of {lit}`intro`
+- {lit}`constructor` : create subgoals for ∧, ↔
 - {lit}`funext` : two funcs are equal if they map equal inputs to equal outputs.
-
-{lit}`@[simp] theorem ...` declares theorem to have the {lit}`[simp]` attribute.
 -/
 
 variable (p q : Prop)
