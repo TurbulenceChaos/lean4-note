@@ -88,12 +88,6 @@ def Nat.recurse (f : Nat → Nat → Nat) (c : Nat) : Nat → Nat := fun n => ma
   | 0   => c
   | k++ => f k (Nat.recurse f c k)
 
-theorem Nat.recurse_zero (f : Nat → Nat → Nat) (c : Nat) :
-  Nat.recurse f c 0 = c := rfl
-
-theorem Nat.recurse_succ (f : Nat → Nat → Nat) (c : Nat) (n : Nat) :
-  Nat.recurse f c (n++) = f n (Nat.recurse f c n) := rfl
-
 /-- Proposition 2.1.16 (recursive definitions) -/
 theorem Nat.eq_recurse (f : Nat → Nat → Nat) (c : Nat) (a : Nat → Nat) :
   (a 0 = c ∧ ∀ n, a (n++) = f n (a n)) ↔ a = Nat.recurse f c := by
@@ -103,22 +97,24 @@ theorem Nat.eq_recurse (f : Nat → Nat → Nat) (c : Nat) (a : Nat → Nat) :
     apply Nat.induction
     . exact h0
     . intro n ih
-      rw [hsucc n]
-      rw [Nat.recurse_succ]
+      rw [hsucc]
       rw [ih]
+      rfl
   . intro h
     rw [h]
     apply And.intro
-    . exact Nat.recurse_zero f c
-    . exact Nat.recurse_succ f c
+    . rfl
+    . intro n
+      rfl
 
 theorem Nat.recurse_unique (f : Nat → Nat → Nat) (c : Nat) :
   ∃! (a : Nat → Nat), a 0 = c ∧ ∀ n, a (Nat.succ n) = f n (a n) := by
   apply ExistsUnique.intro (Nat.recurse f c)
   -- existence
   . apply And.intro
-    . exact Nat.recurse_zero f c
-    . exact Nat.recurse_succ f c
+    . rfl
+    . intro n
+      rfl
   -- uniqueness
   intro a
   exact (Nat.eq_recurse f c a).mp
