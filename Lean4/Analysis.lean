@@ -88,6 +88,12 @@ def Nat.recurse (f : Nat → Nat → Nat) (c : Nat) : Nat → Nat := fun n => ma
   | 0   => c
   | k++ => f k (Nat.recurse f c k)
 
+theorem Nat.recurse_zero (f : Nat → Nat → Nat) (c : Nat) :
+  Nat.recurse f c 0 = c := rfl
+
+theorem Nat.recurse_succ (f : Nat → Nat → Nat) (c : Nat) (n : Nat) :
+  Nat.recurse f c (n++) = f n (Nat.recurse f c n) := rfl
+
 /-- Proposition 2.1.16 (recursive definitions) -/
 theorem Nat.eq_recurse (f : Nat → Nat → Nat) (c : Nat) (a : Nat → Nat) :
   (a 0 = c ∧ ∀ n, a (n++) = f n (a n)) ↔ a = Nat.recurse f c := by
@@ -98,23 +104,21 @@ theorem Nat.eq_recurse (f : Nat → Nat → Nat) (c : Nat) (a : Nat → Nat) :
     . exact h0
     . intro n ih
       rw [hsucc]
+      rw [Nat.recurse_succ]
       rw [ih]
-      rfl
   . intro h
     rw [h]
     apply And.intro
-    . rfl
-    . intro n
-      rfl
+    . exact Nat.recurse_zero f c
+    . exact Nat.recurse_succ f c
 
 theorem Nat.recurse_unique (f : Nat → Nat → Nat) (c : Nat) :
-  ∃! (a : Nat → Nat), a 0 = c ∧ ∀ n, a (Nat.succ n) = f n (a n) := by
+  ∃! (a : Nat → Nat), a 0 = c ∧ ∀ n, a (n++) = f n (a n) := by
   apply ExistsUnique.intro (Nat.recurse f c)
   -- existence
   . apply And.intro
-    . rfl
-    . intro n
-      rfl
+    . exact Nat.recurse_zero f c
+    . exact Nat.recurse_succ f c
   -- uniqueness
   intro a
   exact (Nat.eq_recurse f c a).mp
@@ -124,6 +128,7 @@ theorem Nat.recurse_unique (f : Nat → Nat → Nat) (c : Nat) :
 /-- Definition 2.2.1 (Addition of natural numbers) -/
 def Nat.add (n m : Nat) : Nat := Nat.recurse (fun _ sum => sum++) m n
 
+/-- Allow {lit}`+` to be used for Nat addition. -/
 instance : Add Nat where
   add := Nat.add
 
@@ -131,9 +136,23 @@ theorem Nat.zero_add (m : Nat) : 0 + m = m := rfl
 
 theorem Nat.succ_add (n m : Nat) : (n++) + m = (n + m)++ := rfl
 
-theorem Nat.one_add (m : Nat) : 1 + m = m++ := rfl
+theorem Nat.one_add (m : Nat) : 1 + m = m++ := by
+  rw [show 1 = 0++ from rfl]
+  rw [Nat.succ_add]
+  rw [Nat.zero_add]
 
-theorem Nat.two_add (m : Nat) : 2 + m = (m++)++ := rfl
+theorem Nat.two_add (m : Nat) : 2 + m = (m++)++ := by
+  rw [show 2 = 1++ from rfl]
+  rw [Nat.succ_add]
+  rw [Nat.one_add]
+
+example : (2:Nat) + 3 = 5 := by
+  rw [Nat.two_add]
+  rw [show 3++ = 4 from rfl]
+  rw [show 4++ = 5 from rfl]
+
+/-! Sum of two Nat is Nat. -/
+#check fun (n m : Nat) => n + m
 
 /-- Lemma 2.2.2 (n + 0 = n) -/
 lemma Nat.add_zero (n : Nat) : n + 0 = n := by
