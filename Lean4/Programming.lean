@@ -360,12 +360,16 @@ example (a b c d e : Nat)
 - {lit}`apply`  : apply an expr with zero or more argus and create new goals for remaining argus
 - {lit}`exact`  : variant of {lit}`apply` which signals that expr should fill the goal exactly
 - {lit}`rw`     : rewrite goal
-- {lit}`simp`   : rewrite goal by applying given identities repeatedly
+- {lit}`simp`   : rewrite goal by applying given identities repeatedly or simplify using known theorem
  - {lit}`@[simp] theorem ...` declares theorem to have {lit}`[simp]` attribute
 - {lit}`intro`  : introduce hypothesis for →, ↔, ∧, ∨
 - {lit}`revert` : inverse of {lit}`intro`
 - {lit}`show`   : declare type of goal to be solved or rewrite goal
 - {lit}`constructor` : apply unique constructor for conjunction for ∧, ↔
+
+Tactics for inductive types:
+- {lit}`cases`  : decomposes elem according to each possible constructor
+- {lit}`injection` : inductive type constructors are injective and have disjoint ranges
 -/
 
 variable (p q : Prop)
@@ -384,9 +388,13 @@ example (x : Nat) : x = x := by
   intro y
   rfl
 
-example (n : Nat) : n + 1 = Nat.succ n := by
-  show Nat.succ n = Nat.succ n
-  rfl
+example (n : Nat) : Nat.zero ≠ Nat.succ n := by
+  intro h
+  injection h -- detect contradictions when different constructors are set to equal
+
+example (n : Nat) : n ≠ n + 1 := by
+  intro h
+  cases h -- 1. n = Nat.zero, by contradiction 2. n = Nat.succ k, by simp
 
 end PROP
 

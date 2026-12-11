@@ -11,43 +11,47 @@ namespace CHAPTER2
 
 /-! # The Peano Axioms -/
 
-/-- Assumption 2.6 (Existence of natural numbers) -/
+/-- Assumption 2.6 (Existence of Nat) -/
 inductive Nat where
   | zero : Nat
   | succ : Nat → Nat
 
-/-- Axiom 2.1 (0 is a natural number) -/
+/-- Axiom 2.1 (0 is Nat) -/
 instance : Zero Nat where
   zero := Nat.zero
 
 #check (0 : Nat)
 
-/-! Axiom 2.2 (Successor of a natural number is a natural number) -/
-#check fun (n : Nat) => Nat.succ n
+postfix:100 "++" => Nat.succ
+
+/-! Axiom 2.2 (Successor of Nat is Nat) -/
+#check fun n : Nat => n++
 
 /-- Definition 2.1.3 (Definition of 0, 1, 2, etc.) -/
-instance {n : _root_.Nat} : OfNat Nat n where
-  ofNat :=
-    let rec Nat.rec (n : _root_.Nat) : Nat :=
-      match n with
-      | 0     => Nat.zero
-      | k + 1 => Nat.succ (Nat.rec k)
-    Nat.rec n
+def Nat.num (n : _root_.Nat) : Nat :=
+  match n with
+  | 0     => Nat.zero
+  | k + 1 => (Nat.num k)++
 
-#check _root_.Nat.rec
+instance {n : _root_.Nat} : OfNat Nat n where
+  ofNat := Nat.num n
+
+lemma Nat.zero_succ : 0++ = 1 := rfl
+
+lemma Nat.one_succ : 1++ = 2 := rfl
 
 /-! Proposition 2.1.4 (3 is a natural number) -/
-#check (3 : Nat)
+lemma Nat.two_succ : 2++ = 3 := rfl
 
 /-- Axiom 2.3 (0 is not the successor of any natural number) -/
-theorem Nat.succ_ne (n : Nat) : Nat.succ n ≠ (0 : Nat) := by
-  by_contra h
+theorem Nat.succ_ne_zero (n : Nat) : n++ ≠ 0 := by -- n++ = 0 → False
+  intro h
   injection h
 
 /-- Proposition 2.1.6 (4 is not equal to 0) -/
 theorem Nat.four_ne : (4 : Nat) ≠ (0 : Nat) := by
   change Nat.succ (3 : Nat) ≠ (0 : Nat)
-  exact Nat.succ_ne _
+  exact Nat.succ_ne_zero _
 
 /-- Axiom 2.4 (Different natural numbers have different successors) -/
 theorem Nat.succ_cancel {n m : Nat} (h : Nat.succ n = Nat.succ m) : n = m := by
