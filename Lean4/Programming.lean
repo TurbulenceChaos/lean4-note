@@ -213,6 +213,8 @@ instance : Add Float where
 
 #eval Add.add 1.0 2.0
 
+/-! ## Decidable Propositions -/
+
 end CLASSES
 
 /-! # Propositions
@@ -364,7 +366,7 @@ example (a b c d e : Nat)
  - {lit}`@[simp] theorem ...` declares theorem to have {lit}`[simp]` attribute
 - {lit}`intro`  : introduce hypothesis for →, ↔, ∧, ∨
 - {lit}`revert` : inverse of {lit}`intro`
-- {lit}`show`   : declare type of goal to be solved or rewrite goal
+- {lit}`show`   : declare type of goal to be solved or rewrite goal to something definitionally equivalent
 - {lit}`constructor` : apply unique constructor for conjunction for ∧, ↔
 
 Tactics for inductive types:
@@ -388,7 +390,7 @@ example (x : Nat) : x = x := by
   intro y
   rfl
 
-example (n : Nat) : Nat.zero ≠ Nat.succ n := by
+example (n : Nat) : Nat.zero ≠ Nat.succ n := by -- Nat.zero = Nat.succ → False
   intro h
   injection h -- detect contradictions when different constructors are set to equal
 
