@@ -120,8 +120,8 @@ theorem Nat.recurse_unique (f : Nat → Nat → Nat) (c : Nat) :
     . exact Nat.recurse_zero f c
     . exact Nat.recurse_succ f c
   -- uniqueness
-  intro a
-  exact (Nat.eq_recurse f c a).mp
+  . intro a
+    exact (Nat.eq_recurse f c a).mp
 
 /-! # Addition -/
 
@@ -163,7 +163,7 @@ lemma Nat.add_zero (n : Nat) : n + 0 = n := by
     rw [Nat.succ_add]
     rw [ih]
 
-/-- Lemma 2.2.3 (n + (m++) = (n+m)++) -/
+/-- Lemma 2.2.3 (n + (m++) = (n + m)++) -/
 lemma Nat.add_succ (n m : Nat) : n + (m++) = (n + m)++ := by
   revert n
   apply Nat.induction
@@ -214,13 +214,13 @@ theorem Nat.add_left_cancel (a b c : Nat) (habc : a + b = a + c) : b = c := by
   . intro n ih hbc
     rw [Nat.succ_add] at hbc
     rw [Nat.succ_add] at hbc
-    replace hbc := Nat.succ_cancel hbc
-    exact ih hbc
+    have hbc' := Nat.succ_cancel hbc
+    exact ih hbc'
 
 /-- Definition 2.2.7 (Positive natural number) -/
 def Nat.isPos (n : Nat) : Prop := n ≠ 0
 
-theorem Nat.isPos_iff (n : Nat) : n.isPos ↔ n ≠ 0 := by rfl
+theorem Nat.isPos_iff (n : Nat) : n.isPos ↔ n ≠ 0 := by rfl -- Iff.rfl
 
 /-- Proposition 2.2.8 (Positive plus natural number is positive) -/
 theorem Nat.add_pos_left (a b : Nat) (ha : a.isPos) : (a + b).isPos := by
@@ -232,22 +232,37 @@ theorem Nat.add_pos_left (a b : Nat) (ha : a.isPos) : (a + b).isPos := by
     rw [Nat.add_succ]
     exact Nat.succ_ne_zero _
 
-theorem Nat.add_pos_right (a b : Nat) (ha : a.isPos) : (b + a).isPos := by
+theorem Nat.add_pos_right (a b : Nat) (hb : b.isPos) : (a + b).isPos := by
   rw [add_comm]
-  exact Nat.add_pos_left _ _ ha
+  exact Nat.add_pos_left _ _ hb
 
 /-- Proposition 2.2.9 (If sum vanish, then summands vanish) -/
 theorem Nat.add_eq_zero (a b : Nat) (hab : a + b = 0) : a = 0 ∧ b = 0 := by
   apply And.intro
   . by_contra ha
     rw [← ne_eq] at ha
-    rw [← Nat.isPos_iff] at ha
+    -- rw [← Nat.isPos_iff] at ha
     have : (a + b).isPos := Nat.add_pos_left a b ha
     contradiction
   . by_contra hb
     rw [← ne_eq] at hb
-    rw [← Nat.isPos_iff] at hb
-    have : (a + b).isPos := Nat.add_pos_right b a hb
+    -- rw [← Nat.isPos_iff] at hb
+    have : (a + b).isPos := Nat.add_pos_right a b hb
     contradiction
+
+lemma Nat.unqi_succ_eq (a : Nat) (ha : a.isPos) : ∃! b, b++ = a := by
+  apply existsUnique_of_exists_of_unique
+  -- existence
+  . revert a
+    apply Nat.induction
+    . intro h0
+      contradiction
+    . intro n ih h
+      have h' : n++ = n++ := rfl
+      apply Exists.intro n h'
+  -- uniqueness
+  . intro b b' hba hb'a
+    have h : b++ = b'++ := hba.trans hb'a.symm
+    exact Nat.succ_cancel h
 
 end CHAPTER2
