@@ -1,10 +1,10 @@
 docstrings_as_text = true
 landing_page = "Lean4"
 
-order = ["Lean4.Analysis", "Lean4.Programming"]
-
-[modules."Lean4.Analysis"]
-title = "1. Analysis"
+order = ["Lean4.Programming", "Lean4.Analysis"]
 
 [modules."Lean4.Programming"]
-title = "2. Programming"
+title = "Programming"
+
+[modules."Lean4.Analysis"]
+title = "Analysis"

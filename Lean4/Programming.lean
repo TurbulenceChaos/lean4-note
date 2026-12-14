@@ -236,7 +236,7 @@ variable (p q : Prop)
 /-- Theorems involving only → can be proved using lambada function. -/
 example : p → q → p :=
   fun hp : p =>
-  fun hq : q =>
+  fun _ : q =>
   show p from hp -- specify type explicitly
 
 /-!
