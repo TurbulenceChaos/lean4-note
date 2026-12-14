@@ -7,6 +7,7 @@ import Mathlib.Tactic
 References:
 - [Functional Programming in Lean](https://lean-lang.org/functional_programming_in_lean/)
 - [Theorem Proving in Lean](https://lean-lang.org/theorem_proving_in_lean4/)
+- [Mathematics in Lean](https://leanprover-community.github.io/mathematics_in_lean/)
 - [Lean4 Reference](https://lean-lang.org/doc/reference/latest/)
 -/
 
@@ -252,17 +253,11 @@ Logical connectives:
 -/
 
 /-- conjunction -/
-example (hp : p) (hq : q) : p ∧ q :=
-  And.intro hp hq
-
 example (h : p ∧ q) : q ∧ p :=
+  -- And.intro h.right h.left
   ⟨h.right, h.left⟩ -- anonymous constructor notation
 
 /-- disjunction -/
-example (hp : p) : p ∨ q := Or.inl hp
-
-example (hq : q) : p ∨ q := Or.inr hq
-
 example (h : p ∨ q) : q ∨ p :=
   h.elim (fun hp : p => Or.inr hp) (fun hq : q => Or.inl hq)
 

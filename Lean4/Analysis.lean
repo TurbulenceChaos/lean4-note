@@ -129,7 +129,7 @@ theorem Nat.recurse_unique (f : Nat → Nat → Nat) (c : Nat) :
 def Nat.add (n m : Nat) : Nat := Nat.recurse (fun _ sum => sum++) m n
 
 /-- Allow {lit}`+` to be used for Nat addition. -/
-instance : Add Nat where
+instance : Add Nat where -- define + on Nat
   add := Nat.add
 
 theorem Nat.zero_add (m : Nat) : 0 + m = m := rfl
@@ -257,12 +257,50 @@ lemma Nat.unqi_succ_eq (a : Nat) (ha : a.isPos) : ∃! b, b++ = a := by
     apply Nat.induction
     . intro h0
       contradiction
-    . intro n ih h
-      have h' : n++ = n++ := rfl
-      apply Exists.intro n h'
+    . intro n ih hn
+      have h : n++ = n++ := rfl
+      apply Exists.intro n h
   -- uniqueness
   . intro b b' hba hb'a
     have h : b++ = b'++ := hba.trans hb'a.symm
     exact Nat.succ_cancel h
+
+/-- Definition 2.2.11 (Ordering of Nat) -/
+instance : LE Nat where -- define ≤ on Nat
+  le n m := ∃ a : Nat, m = n + a
+
+instance : LT Nat where -- define < on Nat
+  lt n m := n ≤ m ∧ n ≠ m
+
+lemma Nat.le_iff (n m : Nat) : n ≤ m ↔ ∃ a : Nat, m = n + a := by rfl
+
+lemma Nat.lt_iff (n m : Nat) : n < m ↔ (∃ a : Nat, m = n + a) ∧ n ≠ m := by rfl
+
+lemma Nat.ge_iff_le (n m : Nat) : n ≥ m ↔ m ≤ n := by rfl
+
+lemma Nat.gt_iff_lt (n m : Nat) : n > m ↔ m < n := by rfl
+
+lemma Nat.le_iff_lt_or_eq (n m : Nat) : n ≤ m ↔ n < m ∨ n = m := by
+  rw [Nat.le_iff]
+  rw [Nat.lt_iff]
+  by_cases h : n = m
+  . apply Iff.intro
+    . intro h'
+      exact Or.inr h
+    . intro h'
+      have h0 : m = n + 0 := by
+        rw [h]
+        rw [Nat.add_zero]
+      apply Exists.intro 0 h0
+  . apply Iff.intro
+    . intro h'
+      exact Or.inl (And.intro h' h)
+    . intro h'
+      apply Or.elim h'
+      . intro ha
+        exact ha.left
+      . intro hnm
+        contradiction
+
 
 end CHAPTER2
