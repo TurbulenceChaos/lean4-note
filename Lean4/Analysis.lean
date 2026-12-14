@@ -302,5 +302,27 @@ lemma Nat.le_iff_lt_or_eq (n m : Nat) : n ≤ m ↔ n < m ∨ n = m := by
       . intro hnm
         contradiction
 
+example : (8 : Nat) > 5 := by
+  rw [Nat.gt_iff_lt]
+  rw [Nat.lt_iff]
+  apply And.intro
+  . use 3
+    rfl
+  . decide
+
+lemma Nat.succ_ne_self (n : Nat) : n++ ≠ n := by
+  revert n
+  apply Nat.induction
+  . exact Nat.succ_ne_zero _
+  . intro n ih
+    exact Nat.succ_ne_succ ih
+
+theorem Nat.succ_gt_self (n : Nat) : n++ > n := by
+  rw [Nat.gt_iff_lt]
+  rw [Nat.lt_iff]
+  apply And.intro
+  . use 1
+    exact Nat.succ_eq_add_one _
+  . exact (Nat.succ_ne_self n).symm
 
 end CHAPTER2
