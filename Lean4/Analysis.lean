@@ -22,7 +22,7 @@ instance : Zero Nat where
 
 #check (0 : Nat)
 
-postfix:100 "++" => Nat.succ
+postfix:100 "++" => Nat.succ -- tactic (n++)
 
 /-! Axiom 2.2 (Successor of Nat is Nat) -/
 #check fun n : Nat => n++
@@ -46,7 +46,7 @@ lemma Nat.two_succ : 2++ = 3 := rfl
 /-- Axiom 2.3 (0 is not the successor of any natural number) -/
 theorem Nat.succ_ne_zero (n : Nat) : n++ ≠ 0 := by -- n++ = 0 → False
   intro h
-  injection h
+  contradiction -- injection h
 
 /-- Proposition 2.1.6 (4 is not equal to 0) -/
 theorem Nat.four_ne_zero : (4 : Nat) ≠ (0 : Nat) := by
@@ -388,5 +388,38 @@ theorem Nat.add_ge_add_left (a b c:Nat) : a ≥ b ↔ c + a ≥ c + b := by
 theorem Nat.add_le_add_right (a b c:Nat) : a ≤ b ↔ a + c ≤ b + c := Nat.add_ge_add_right _ _ _
 
 theorem Nat.add_le_add_left (a b c:Nat) : a ≤ b ↔ c + a ≤ c + b := Nat.add_ge_add_left _ _ _
+
+/-- (e) a < b iff a++ ≤ b -/
+theorem Nat.lt_iff_succ_le (a b : Nat) : a < b ↔ a++ ≤ b := by
+  rw [Nat.lt_iff]
+  rw [Nat.le_iff]
+  apply Iff.intro
+  . intro ⟨h₁, h₂⟩
+    obtain ⟨a', ha'⟩ := h₁
+    have h : a' ≠ 0 := by
+      by_contra h
+      rw [h] at ha'
+      rw [Nat.add_zero] at ha'
+      exact h₂ ha'.symm
+    have h' : ∃! c, c++ = a' := by
+      apply Nat.uniq_succ_eq a' h
+    obtain ⟨c, hc, _⟩ := h'
+    rw [← hc] at ha'
+    rw [Nat.add_succ] at ha'
+    rw [← Nat.succ_add] at ha'
+    use c
+  . intro h
+    obtain ⟨a', ha'⟩ := h
+    rw [Nat.succ_add] at ha'
+    rw [← Nat.add_succ] at ha'
+    apply And.intro
+    . use (a'++) -- placed inside ()
+    . intro h
+      rw [ha'] at h
+      have h' : 0 = a'++ := by
+        apply Nat.add_left_cancel a
+        rw [Nat.add_zero]
+        exact h
+      contradiction -- injection h'
 
 end CHAPTER2
