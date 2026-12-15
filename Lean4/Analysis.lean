@@ -422,4 +422,48 @@ theorem Nat.lt_iff_succ_le (a b : Nat) : a < b ↔ a++ ≤ b := by
         exact h
       contradiction -- injection h'
 
+/-- a < b iff b = a + d for positive d -/
+theorem Nat.lt_iff_add_pos (a b : Nat) : a < b ↔ ∃ d : Nat, d.isPos ∧ b = a + d := by
+  rw [Nat.lt_iff]
+  apply Iff.intro
+  . intro ⟨h₁, h₂⟩
+    obtain ⟨a', ha'⟩ := h₁
+    have h : a' ≠ 0 := by
+      intro h
+      rw [h] at ha'
+      rw [Nat.add_zero] at ha'
+      exact h₂ ha'.symm
+    use a'
+    apply And.intro
+    . exact h
+    . exact ha'
+  . intro h
+    obtain ⟨d, h₁, h₂⟩ := h
+    apply And.intro
+    . use d
+    . intro h'
+      rw [h'] at h₂
+      have h₃ : d = 0 := by
+        apply Nat.add_left_cancel b
+        rw [Nat.add_zero]
+        exact h₂.symm
+      exact h₁ h₃
+
+/-- If a < b then a ≠ b. -/
+theorem Nat.ne_of_lt (a b : Nat) : a < b → a ≠ b := by
+  intro h
+  exact h.2
+
+/-- If a > b then a ≠ b. -/
+theorem Nat.ne_of_gt (a b : Nat) : a > b → a ≠ b := by
+  intro h
+  exact h.2.symm
+
+/-- If a > b and a < b, then contradiction. -/
+theorem Nat.not_lt_of_gt (a b : Nat) : a < b ∧ a > b → False := by
+  intro h
+  have : a = b := Nat.ge_antisymm (Nat.le_of_lt h.2) (Nat.le_of_lt h.1)
+  have : a ≠ b := Nat.ne_of_lt _ _ h.1
+  contradiction
+
 end CHAPTER2
