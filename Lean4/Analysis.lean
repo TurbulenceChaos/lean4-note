@@ -249,7 +249,7 @@ theorem Nat.add_eq_zero (a b : Nat) (hab : a + b = 0) : a = 0 ∧ b = 0 := by
     have : (a + b).isPos := Nat.add_pos_right a b hb
     contradiction
 
-lemma Nat.unqi_succ_eq (a : Nat) (ha : a.isPos) : ∃! b, b++ = a := by
+lemma Nat.uniq_succ_eq (a : Nat) (ha : a.isPos) : ∃! b, b++ = a := by
   apply existsUnique_of_exists_of_unique
   -- existence
   . revert a
@@ -279,27 +279,16 @@ lemma Nat.ge_iff_le (n m : Nat) : n ≥ m ↔ m ≤ n := by rfl
 
 lemma Nat.gt_iff_lt (n m : Nat) : n > m ↔ m < n := by rfl
 
+lemma Nat.le_of_lt {n m : Nat} (hnm : n < m) : n ≤ m := hnm.left
+
 lemma Nat.le_iff_lt_or_eq (n m : Nat) : n ≤ m ↔ n < m ∨ n = m := by
   rw [Nat.le_iff]
   rw [Nat.lt_iff]
   by_cases h : n = m
-  . apply Iff.intro
-    . intro h'
-      exact Or.inr h
-    . intro h'
-      have h0 : m = n + 0 := by
-        rw [h]
-        rw [Nat.add_zero]
-      apply Exists.intro 0 h0
-  . apply Iff.intro
-    . intro h'
-      exact Or.inl (And.intro h' h)
-    . intro h'
-      apply Or.elim h'
-      . intro ha
-        exact ha.left
-      . intro hnm
-        contradiction
+  . simp [h]
+    use 0
+    rw [Nat.add_zero]
+  . simp [h]
 
 example : (8 : Nat) > 5 := by
   rw [Nat.gt_iff_lt]
@@ -323,5 +312,55 @@ theorem Nat.succ_gt_self (n : Nat) : n++ > n := by
   . use 1
     exact Nat.succ_eq_add_one _
   . exact (Nat.succ_ne_self n).symm
+
+/-- Proposition 2.2.12 (Properties of oder for Nat)
+
+(a) (Order is reflexive) -/
+theorem Nat.ge_refl (a : Nat) : a ≥ a := by
+  rw [Nat.ge_iff_le]
+  rw [Nat.le_iff]
+  use 0
+  rw [Nat.add_zero]
+
+@[refl] -- allow {lean}`rfl` tactic to work for inequalities
+theorem Nat.le_refl (a : Nat) : a ≤ a := a.ge_refl
+
+example (a b : Nat) : a + b ≥ a + b := by rfl
+
+/-- (b) (Order is transitive) -/
+theorem Nat.ge_trans {a b c : Nat} (hab : a ≥ b) (hbc : b ≥ c) : a ≥ c := by
+  rw [Nat.ge_iff_le] at hab
+  rw [Nat.ge_iff_le] at hbc
+  rw [Nat.le_iff] at hab
+  rw [Nat.le_iff] at hbc
+  rw [Nat.ge_iff_le]
+  rw [Nat.le_iff]
+  obtain ⟨b', hb'⟩ := hab
+  obtain ⟨c', hc'⟩ := hbc
+  use c' + b'
+  rw [hb']
+  rw [hc']
+  rw [Nat.add_assoc]
+
+theorem Nat.le_trans {a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := Nat.ge_trans hbc hab
+
+/-- (c) (Order is anti-symmetric) -/
+theorem Nat.ge_antisymm {a b : Nat} (hab : a ≥ b) (hba : b ≥ a) : a = b := by
+  rw [Nat.ge_iff_le] at hab
+  rw [Nat.ge_iff_le] at hba
+  rw [Nat.le_iff] at hab
+  rw [Nat.le_iff] at hba
+  obtain ⟨a', ha'⟩ := hba
+  obtain ⟨b', hb'⟩ := hab
+  rw [ha'] at hb'
+  rw [Nat.add_assoc] at hb'
+  have h : 0 = a' + b' := by
+    apply Nat.add_left_cancel a
+    rw [Nat.add_zero]
+    exact hb'
+  have h' : a' = 0 := (Nat.add_eq_zero a' b' h.symm).left
+  rw [ha']
+  rw [h']
+  rw [Nat.add_zero]
 
 end CHAPTER2

@@ -363,6 +363,8 @@ example (a b c d e : Nat)
 - {lit}`revert` : inverse of {lit}`intro`
 - {lit}`show`   : declare type of goal to be solved or rewrite goal to something definitionally equivalent
 - {lit}`constructor` : apply unique constructor for conjunction for ∧, ↔
+- {lit}`obtain ⟨x, hx⟩ := h` extracts a witness {lit}`x` and a proof {lit}`hx : P x` from {lit}`h : ∃ x, P x`.
+- {lit}`use` : construct witness
 
 Tactics for inductive types:
 - {lit}`cases`  : decomposes elem according to each possible constructor
