@@ -363,4 +363,30 @@ theorem Nat.ge_antisymm {a b : Nat} (hab : a ≥ b) (hba : b ≥ a) : a = b := b
   rw [h']
   rw [Nat.add_zero]
 
+/-- (d) Addition preserves order -/
+theorem Nat.add_ge_add_right (a b c : Nat) : a ≥ b ↔ a + c ≥ b + c := by
+  simp only [Nat.ge_iff_le]
+  simp only [Nat.le_iff]
+  apply Iff.intro
+  · intro h
+    obtain ⟨b', hb'⟩ := h
+    use b'
+    rw [hb']
+    rw [Nat.add_assoc, Nat.add_comm b', Nat.add_assoc]
+  · intro h
+    obtain ⟨b', hb'⟩ := h
+    use b'
+    rw [Nat.add_comm] at hb'
+    rw [Nat.add_comm b] at hb'
+    rw [Nat.add_assoc] at hb'
+    exact Nat.add_left_cancel _ _ _ hb'
+
+theorem Nat.add_ge_add_left (a b c:Nat) : a ≥ b ↔ c + a ≥ c + b := by
+  simp only [Nat.add_comm]
+  exact Nat.add_ge_add_right _ _ _
+
+theorem Nat.add_le_add_right (a b c:Nat) : a ≤ b ↔ a + c ≤ b + c := Nat.add_ge_add_right _ _ _
+
+theorem Nat.add_le_add_left (a b c:Nat) : a ≤ b ↔ c + a ≤ c + b := Nat.add_ge_add_left _ _ _
+
 end CHAPTER2
