@@ -346,4 +346,23 @@ theorem Nat.not_lt_of_gt (a b : Nat) : a < b ∧ a > b → False := by
   have : a ≠ b := Nat.ne_of_lt _ _ h.1
   contradiction
 
+theorem Nat.not_lt_self {a : Nat} (h : a < a) : False := by
+  have : a ≠ a := h.2
+  contradiction
+
+theorem Nat.le_of_le_of_lt {a b c : Nat} (hab : a ≤ b) (hbc : b < c) : a < c := by
+  have hac : a ≤ c := Nat.le_trans hab hbc.1
+  have h : a ≠ c := by
+    intro h₁
+    rw [h₁] at hab
+    have h₂ : b = c := Nat.ge_antisymm hab hbc.1
+    have h₃ : b ≠ c := Nat.ne_of_lt _ _ hbc
+    contradiction
+  apply And.intro hac h
+
+theorem Nat.zero_le (a : Nat) : 0 ≤ a := by
+  rw [Nat.le_iff]
+  use a
+  rw [Nat.zero_add]
+
 end CHAPTER2
