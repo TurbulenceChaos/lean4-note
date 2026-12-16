@@ -365,4 +365,28 @@ theorem Nat.zero_le (a : Nat) : 0 ≤ a := by
   use a
   rw [Nat.zero_add]
 
+/-- Proposition 2.2.13 (Trichotomy of order for Nat) -/
+theorem Nat.trichotomous (a b : Nat) : a < b ∨ a = b ∨ a > b := by
+  -- rw [gt_iff_lt]
+  -- simp only [Nat.lt_iff]
+  revert a
+  apply Nat.induction
+  . have h : 0 ≤ b := by
+      rw [Nat.le_iff]
+      use b
+      rw [Nat.zero_add]
+    rw [Nat.le_iff_lt_or_eq] at h
+    tauto
+  . intro a ih
+    obtain h₁ | h₂ | h₃ := ih
+    . rw [Nat.lt_iff_succ_le] at h₁
+      rw [Nat.le_iff_lt_or_eq] at h₁
+      tauto
+    . have h : a++ > b := by
+        rw [h₂]
+        exact Nat.succ_gt_self _
+      tauto
+    . have h : a++ > b := Nat.le_of_le_of_lt h₃.1 (Nat.succ_gt_self _)
+      tauto
+
 end CHAPTER2
