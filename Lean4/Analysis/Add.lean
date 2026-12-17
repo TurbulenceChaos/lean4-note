@@ -389,4 +389,63 @@ theorem Nat.trichotomous (a b : Nat) : a < b ∨ a = b ∨ a > b := by
     . have h : a++ > b := Nat.le_of_le_of_lt h₃.1 (Nat.succ_gt_self _)
       tauto
 
+lemma Nat.lt_iff_le_succ (a b : Nat) : a < b++ ↔ a ≤ b := by
+  apply Iff.intro
+  . intro h
+    rw [Nat.lt_iff_add_pos] at h
+    obtain ⟨d, hd, h'⟩ := h
+    have h' : ∃! c, c++ = d := Nat.uniq_succ_eq _ hd
+    obtain ⟨c, hc, _⟩ := h'
+    rw [← hc] at h'
+    rw [Nat.add_succ] at h'
+    have hb : b = a + c := Nat.succ_cancel h'
+    rw [Nat.le_iff]
+    use c
+  . intro h
+    exact Nat.le_of_le_of_lt h (Nat.succ_gt_self _)
+
+/-- Proposition 2.2.14 (Strong principle of induction) -/
+theorem Nat.strong_induction {m₀:Nat} {P: Nat → Prop}
+  (hind: ∀ m, m ≥ m₀ → (∀ m', m₀ ≤ m' ∧ m' < m → P m') → P m) :
+    ∀ m, m ≥ m₀ → P m := by
+  let Q (n : Nat) : Prop := ∀ m, m₀ ≤ m ∧ m < n → P m
+  have hQ : ∀ n, Q n := by
+    apply Nat.induction
+    . intro m ⟨h₁, h₂⟩
+      have : m ≠ 0 := h₂.2
+      have : m = 0 := Nat.ge_antisymm (Nat.zero_le _) h₂.1
+      contradiction
+      -- rw [Nat.lt_iff_add_pos] at h₂
+      -- obtain ⟨d, hd, h₃⟩ := h₂
+      -- have h : ∃! c, c++ = d := Nat.uniq_succ_eq _ hd
+      -- obtain ⟨c, hc, _⟩ := h
+      -- subst d
+      -- rw [Nat.add_succ] at h₃
+      -- contradiction
+    . intro n ih m hm
+      have h₁ : m ≤ n := (Nat.lt_iff_le_succ _ _).mp hm.2
+      have h₂ : n ≥ m₀ := Nat.ge_trans h₁ hm.1
+      have h₃ : P n := hind n h₂ ih
+      by_cases hmn : m = n
+      . subst m
+        exact h₃
+      . have hmn' : m < n := ⟨h₁, hmn⟩
+        apply ih
+        exact ⟨hm.1, hmn'⟩
+  intro m hm
+  apply hind m hm
+  exact hQ m
+
+/-- Exercise 2.2.6 (backwards induction) -/
+theorem Nat.backwards_induction {n : Nat} {P : Nat → Prop}
+  (hind : ∀ m, P (m++) → P m) (hn : P n) :
+  ∀ m, m ≤ n → P m := by
+  sorry
+
+/-- Exercise 2.2.7 (induction from a starting point) -/
+theorem Nat.induction_from {n : Nat} {P : Nat → Prop}
+  (hind : ∀ m, P m → P (m++)) :
+  P n → ∀ m, m ≥ n → P m := by
+  sorry
+
 end CHAPTER2
