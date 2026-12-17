@@ -415,13 +415,6 @@ theorem Nat.strong_induction {m₀:Nat} {P: Nat → Prop}
       have : m ≠ 0 := h₂.2
       have : m = 0 := Nat.ge_antisymm (Nat.zero_le _) h₂.1
       contradiction
-      -- rw [Nat.lt_iff_add_pos] at h₂
-      -- obtain ⟨d, hd, h₃⟩ := h₂
-      -- have h : ∃! c, c++ = d := Nat.uniq_succ_eq _ hd
-      -- obtain ⟨c, hc, _⟩ := h
-      -- subst d
-      -- rw [Nat.add_succ] at h₃
-      -- contradiction
     . intro n ih m hm
       have h₁ : m ≤ n := (Nat.lt_iff_le_succ _ _).mp hm.2
       have h₂ : n ≥ m₀ := Nat.ge_trans h₁ hm.1
@@ -440,7 +433,14 @@ theorem Nat.strong_induction {m₀:Nat} {P: Nat → Prop}
 theorem Nat.backwards_induction {n : Nat} {P : Nat → Prop}
   (hind : ∀ m, P (m++) → P m) (hn : P n) :
   ∀ m, m ≤ n → P m := by
-  sorry
+  revert n
+  apply Nat.induction
+  . intro h m hm
+    have h₁ : m = 0 := Nat.ge_antisymm (Nat.zero_le _) hm
+    subst m
+    exact h
+  . intro n ih h m hm
+    sorry
 
 /-- Exercise 2.2.7 (induction from a starting point) -/
 theorem Nat.induction_from {n : Nat} {P : Nat → Prop}
