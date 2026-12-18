@@ -32,16 +32,16 @@ postfix:100 "++" => Nat.succ
 #check fun n : Nat => n++
 
 /--
-**Definition** ({lean}`Nat.instOfNat`).
+**Definition** ({lean}`Nat.num`).
 {lit}`1 := 0++, 2 := 1++, 3 := 2++, …`.
 -/
+def Nat.num (n : _root_.Nat) : Nat :=
+  match n with
+  | 0     => Nat.zero
+  | k + 1 => Nat.succ (Nat.num k)
+
 instance Nat.instOfNat {n : _root_.Nat} : OfNat Nat n where
-  ofNat :=
-  let rec num (n : _root_.Nat) : Nat :=
-    match n with
-    | 0     => Nat.zero
-    | k + 1 => Nat.succ (num k)
-  num n
+  ofNat := Nat.num n
 
 lemma Nat.zero_succ : 0++ = 1 := by rfl
 
@@ -60,13 +60,13 @@ _Proof_.
 By Axiom ({lean}`Nat.zero`),
 0 is Nat.
 
-By Axiom ({lean}`Nat.succ`) and Definition ({lean}`Nat.instOfNat`),
+By Axiom ({lean}`Nat.succ`) and Definition ({lean}`Nat.num`),
 {lit}`0++ = 1` is Nat.
 
-By Axiom ({lean}`Nat.succ`) and Definition ({lean}`Nat.instOfNat`),
+By Axiom ({lean}`Nat.succ`) and Definition ({lean}`Nat.num`),
 {lit}`1++ = 2` is Nat.
 
-By Axiom ({lean}`Nat.succ`) and Definition ({lean}`Nat.instOfNat`),
+By Axiom ({lean}`Nat.succ`) and Definition ({lean}`Nat.num`),
 {lit}`2++ = 3` is Nat.
 -/
 lemma Nat.two_succ : 2++ = 3 := by rfl
@@ -87,7 +87,9 @@ theorem Nat.succ_ne_zero (n : Nat) : n++ ≠ 0 := by -- n++ = 0 → False
 
 _Proof_.
 
-By Definition ({lean}`Nat.instOfNat`),
+For left-hand side:
+
+By Definition ({lean}`Nat.num`),
 {lit}`4 = 3++`.
 
 By Proposition ({lean}`Nat.two_succ`),
@@ -95,6 +97,8 @@ By Proposition ({lean}`Nat.two_succ`),
 
 By Axiom ({lean}`Nat.succ_ne_zero`),
 {lit}`3++ ≠ 0`.
+
+Thus {lit}`4 ≠ 0`.
 -/
 theorem Nat.four_ne_zero : (4 : Nat) ≠ 0 := by
   change 3++ ≠ 0
@@ -121,29 +125,35 @@ theorem Nat.succ_ne_succ {n m : Nat} : n ≠ m → n++ ≠ m++ := by
 
 _Proof_.
 
+Suppose for contradiction that {lit}`6 = 2`.
+
 The original statement is equivalent to:
 
-By Definition ({lean}`Nat.instOfNat`),
+By Definition ({lean}`Nat.num`),
 {lit}`5++ ≠ 1++`.
 
-By Axiom ({lean}`Nat.succ_ne_succ`),
-{lit}`5 ≠ 1`.
+By Axiom ({lean}`Nat.succ_cancel`),
+{lit}`5 = 1`.
 
-By Definition ({lean}`Nat.instOfNat`),
-{lit}`4++ ≠ 0++`.
+By Definition ({lean}`Nat.num`),
+{lit}`4++ = 0++`.
 
-By Axiom ({lean}`Nat.succ_ne_succ`),
-{lit}`4 ≠ 0`.
+By Axiom ({lean}`Nat.succ_cancel`),
+{lit}`4 = 0`.
 
 By Proposition ({lean}`Nat.four_ne_zero`),
-{lit}`4 ≠ 0`.
+contradiction.
+
+Thus {lit}`6 ≠ 2`.
 -/
 theorem Nat.six_ne_two : (6 : Nat) ≠ 2 := by
-  change (5++) ≠ (1++)
-  apply Nat.succ_ne_succ
-  change (4++) ≠ (0++)
-  apply Nat.succ_ne_succ
-  exact Nat.four_ne_zero
+  by_contra h
+  change 5++ = 1++ at h
+  apply Nat.succ_cancel at h
+  change 4++ = 0++ at h
+  apply Nat.succ_cancel at h
+  have := Nat.four_ne_zero
+  contradiction
 
 theorem Nat.six_ne_two' : (6 : Nat) ≠ 2 := by
   decide

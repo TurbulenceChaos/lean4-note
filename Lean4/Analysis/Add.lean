@@ -4,33 +4,101 @@ namespace CHAPTER2
 
 /-! # Addition -/
 
-/-- Definition 2.2.1 (Addition of natural numbers) -/
+/--
+**Definition** ({lean}`Nat.add`).
+Let {lit}`n, m` be Nats.
+Define {lit}`0 + m := m` and {lit}`(n++) + m := (n + m)++`,
+where {lit}`an = n + m` and {lit}`fn(an) = (an)++`.
+-/
 def Nat.add (n m : Nat) : Nat := Nat.recurse (fun _ sum => sum++) m n
 
-/-- Allow {lit}`+` to be used for Nat addition. -/
-instance : Add Nat where -- define + on Nat
+/-- Allow {lit}`+` to be used for Nat add. -/
+instance Nat.instAdd : Add Nat where
   add := Nat.add
 
-theorem Nat.zero_add (m : Nat) : 0 + m = m := rfl
+theorem Nat.zero_add (m : Nat) : 0 + m = m :=
+  Nat.recurse_zero (fun _ sum => sum++) _ -- by rfl
 
-theorem Nat.succ_add (n m : Nat) : (n++) + m = (n + m)++ := rfl
+theorem Nat.succ_add (n m : Nat) : (n++) + m = (n + m)++ :=
+  Nat.recurse_succ (fun _ sum => sum++) _ _ -- by rfl
 
+/--
+**Proposition** ({lean}`Nat.one_add`).
+
+Let {lit}`m` be Nat. Then {lit}`1 + m = m++`.
+
+_Proof_.
+
+For left-hand side:
+
+By Definition ({lean}`Nat.num`),
+{lit}`1 + m = (0++) + m`.
+
+By Definition ({lean}`Nat.add`),
+{lit}`(0++) + m = (0 + m)++`.
+
+By Definition ({lean}`Nat.add`),
+{lit}`(0 + m)++ = m++`.
+
+Thus {lit}`1 + m = m++`.
+-/
 theorem Nat.one_add (m : Nat) : 1 + m = m++ := by
   rw [show 1 = 0++ from rfl]
   rw [Nat.succ_add]
   rw [Nat.zero_add]
 
+/--
+**Proposition** ({lean}`Nat.two_add`).
+
+Let {lit}`m` be Nat. Then {lit}`2 + m = (m++)++`.
+
+_Proof_.
+
+For left-hand side:
+
+By Definition ({lean}`Nat.num`),
+{lit}`2 + m = (1++) + m`.
+
+By Definition ({lean}`Nat.add`),
+{lit}`(1++) + m = (1 + m)++`.
+
+By Proposition ({lean}`Nat.one_add`),
+{lit}`(1 + m)++ = (m++)++`.
+
+Thus {lit}`2 + m = (m++)++`.
+-/
 theorem Nat.two_add (m : Nat) : 2 + m = (m++)++ := by
   rw [show 2 = 1++ from rfl]
   rw [Nat.succ_add]
   rw [Nat.one_add]
 
-example : (2:Nat) + 3 = 5 := by
+/--
+**Example**
+
+{lit}`2 + 3 = 5`.
+
+_Proof_.
+
+For left-hand side:
+
+By Proposition ({lean}`Nat.two_add`),
+{lit}`2 + 3 = (3++)++`.
+
+By Definition ({lean}`Nat.num`),
+{lit}`(3++)++ = 4++`.
+
+By Definition ({lean}`Nat.num`),
+{lit}`4++ = 5`.
+
+Thus {lit}`2 + 3 = 5`.
+-/
+
+example : (2 : Nat) + 3 = 5 := by
   rw [Nat.two_add]
   rw [show 3++ = 4 from rfl]
   rw [show 4++ = 5 from rfl]
 
-/-! Sum of two Nat is Nat. -/
+/-! Sum of two Nats is Nat. -/
 #check fun (n m : Nat) => n + m
 
 /-- Lemma 2.2.2 (n + 0 = n) -/
