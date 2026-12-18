@@ -24,7 +24,6 @@ theorem Nat.succ_add (n m : Nat) : (n++) + m = (n + m)++ :=
 
 /--
 **Proposition** ({lean}`Nat.one_add`).
-
 Let {lit}`m` be Nat. Then {lit}`1 + m = m++`.
 
 _Proof_.
@@ -49,7 +48,6 @@ theorem Nat.one_add (m : Nat) : 1 + m = m++ := by
 
 /--
 **Proposition** ({lean}`Nat.two_add`).
-
 Let {lit}`m` be Nat. Then {lit}`2 + m = (m++)++`.
 
 _Proof_.
@@ -73,8 +71,7 @@ theorem Nat.two_add (m : Nat) : 2 + m = (m++)++ := by
   rw [Nat.one_add]
 
 /--
-**Example**
-
+**Example**.
 {lit}`2 + 3 = 5`.
 
 _Proof_.
@@ -101,33 +98,162 @@ example : (2 : Nat) + 3 = 5 := by
 /-! Sum of two Nats is Nat. -/
 #check fun (n m : Nat) => n + m
 
-/-- Lemma 2.2.2 (n + 0 = n) -/
+/--
+**Lemma** ({lean}`Nat.add_zero`).
+Let {lit}`n` be Nat. Then {lit}`n + 0 = n`.
+
+_Proof_.
+
+Induct on {lit}`n`.
+
+For base case {lit}`n = 0`, prove {lit}`0 + 0 = 0`.
+
+By Definition ({lean}`Nat.add`),
+{lit}`0 + 0 = 0`.
+
+Suppose inductively that {lit}`n + 0 = n`.
+
+Prove {lit}`(n++) + 0 = (n++)`.
+
+By Definition ({lean}`Nat.add`),
+{lit}`(n++) + 0 = (n + 0)++`.
+
+By induction hypothesis,
+{lit}`(n + 0)++ = n++`.
+
+Thus {lit}`(n++) + 0 = (n++)`.
+
+This closes the induction.
+-/
 lemma Nat.add_zero (n : Nat) : n + 0 = n := by
   revert n
   apply Nat.induction
-  . exact Nat.zero_add 0
+  . exact Nat.zero_add _
   . intro n ih
     rw [Nat.succ_add]
     rw [ih]
 
-/-- Lemma 2.2.3 (n + (m++) = (n + m)++) -/
+/--
+**Lemma** ({lean}`Nat.add_succ`).
+Let {lit}`n, m` be Nats.
+Then {lit}`n + (m++) = (n + m)++`.
+
+_Proof_.
+
+Induct on {lit}`n`.
+
+For base case {lit}`n = 0`, prove {lit}`0 + (m++) = (0 + m)++`.
+
+For left-hand side:
+
+By Definition ({lean}`Nat.add`),
+{lit}`0 + (m++) = m++`.
+
+For right-hand side:
+
+By Definition ({lean}`Nat.add`),
+{lit}`(0 + m)++ = m++`.
+
+Thus {lit}`0 + (m++) = (0 + m)++`.
+
+Suppose inductively that {lit}`n + (m++) = (n + m)++`.
+
+Prove {lit}`(n++) + (m++) = ((n++) + m)++`.
+
+For left-hand-side:
+
+By Definition ({lean}`Nat.add`),
+{lit}`(n++) + (m++) = (n + (m++))++`.
+
+By induction hypothesis,
+{lit}`(n + (m++))++ = ((n + m)++)++`.
+
+For right-hand side:
+
+By Definition ({lean}`Nat.add`),
+{lit}`((n++) + m)++ = ((n + m)++)++`.
+
+Thus {lit}`(n++) + (m++) = ((n++) + m)++`.
+
+This closes the induction.
+-/
 lemma Nat.add_succ (n m : Nat) : n + (m++) = (n + m)++ := by
   revert n
   apply Nat.induction
-  . rw [Nat.zero_add]
-    rw [Nat.zero_add]
+  . simp only [Nat.zero_add]
   . intro n ih
-    rw [Nat.succ_add]
-    rw [Nat.succ_add]
+    simp only [Nat.succ_add]
     rw [ih]
 
-/-- n++ = n + 1 -/
+/--
+**Proposition** ({lean}`Nat.succ_eq_add_one`.
+Let {lit}`n` be Nat.
+Then {lit}`n++ = n + 1`.
+
+_Proof_.
+
+For right-hand side:
+
+By Definition ({lean}`Nat.num`),
+{lit}`n + 1 = n + (0++)`.
+
+By Lemma ({lean}`Nat.add_succ`),
+{lit}`n + (0++) = (n + 0)++`.
+
+By Lemma ({lean}`Nat.add_zero`),
+{lit}`(n + 0)++ = n++`.
+
+Thus {lit}`n++ = n + 1`.
+-/
 theorem Nat.succ_eq_add_one (n : Nat) : n++ = n + 1 := by
-  rw [show 1 = Nat.succ 0 from rfl]
+  rw [show 1 = 0++ from rfl]
   rw [Nat.add_succ]
   rw [Nat.add_zero]
 
-/-- Proposition 2.2.4 (Addition is commutative) -/
+/--
+**Proposition** ({lean}`Nat.add_comm`).
+Let {lit}`n, m` be Nats.
+Then {lit}`n + m = m + n`.
+
+_Proof_.
+
+Induct on {lit}`n`.
+
+For base case {lit}`n = 0`, prove {lit}`0 + m = m + 0`.
+
+For left-hand side:
+
+By Definition ({lean}`Nat.add`),
+{lit}`0 + m = m`.
+
+For right-hand side:
+
+By Lemma ({lean}`Nat.add_zero`),
+{lit}`m + 0 = m`.
+
+Thus {lit}`0 + m = m + 0`.
+
+Suppose inductively that {lit}`n + m = m + n`.
+
+Prove {lit}`(n++) + m = m + (n++)`.
+
+For left-hand side:
+
+By Definition ({lean}`Nat.add`),
+{lit}`(n++) + m = (n + m)++`.
+
+For right-hand side:
+
+By Lemma ({lean}`Nat.add_succ`),
+{lit}`m + (n++) = (m + n)++`.
+
+By induction hypothesis,
+{lit}`(m + n)++ = (n + m)++`.
+
+Thus {lit}`(n++) + m = m + (n++)`.
+
+This closes the induction.
+-/
 theorem Nat.add_comm (n m : Nat) : n + m = m + n := by
   revert n
   apply Nat.induction
