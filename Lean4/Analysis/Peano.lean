@@ -186,7 +186,8 @@ _Proof_.
 
 Induct on {lit}`n`.
 
-For base case {lit}`n = 0`, prove {lit}`a₀ = c` is uniquely defined.
+For base case {lit}`n = 0`,
+prove {lit}`a₀ = c` is uniquely defined.
 
 By Axiom ({lean}`Nat.succ_ne_zero`),
 {lit}`a₀ = c` is uniquely defined.

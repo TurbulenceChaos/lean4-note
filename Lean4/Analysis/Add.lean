@@ -106,7 +106,8 @@ _Proof_.
 
 Induct on {lit}`n`.
 
-For base case {lit}`n = 0`, prove {lit}`0 + 0 = 0`.
+For base case {lit}`n = 0`,
+prove {lit}`0 + 0 = 0`.
 
 By Definition ({lean}`Nat.add`),
 {lit}`0 + 0 = 0`.
@@ -142,7 +143,8 @@ _Proof_.
 
 Induct on {lit}`n`.
 
-For base case {lit}`n = 0`, prove {lit}`0 + (m++) = (0 + m)++`.
+For base case {lit}`n = 0`,
+prove {lit}`0 + (m++) = (0 + m)++`.
 
 For left-hand side:
 
@@ -219,7 +221,8 @@ _Proof_.
 
 Induct on {lit}`n`.
 
-For base case {lit}`n = 0`, prove {lit}`0 + m = m + 0`.
+For base case {lit}`n = 0`,
+prove {lit}`0 + m = m + 0`.
 
 For left-hand side:
 
@@ -242,13 +245,13 @@ For left-hand side:
 By Definition ({lean}`Nat.add`),
 {lit}`(n++) + m = (n + m)++`.
 
+By induction hypothesis,
+{lit}`(n + m)++ = (m + n)++`.
+
 For right-hand side:
 
 By Lemma ({lean}`Nat.add_succ`),
 {lit}`m + (n++) = (m + n)++`.
-
-By induction hypothesis,
-{lit}`(m + n)++ = (n + m)++`.
 
 Thus {lit}`(n++) + m = m + (n++)`.
 
@@ -264,19 +267,110 @@ theorem Nat.add_comm (n m : Nat) : n + m = m + n := by
     rw [Nat.add_succ]
     rw [ih]
 
-/-- Proposition 2.2.5 (Addition is associative) -/
+/--
+**Proposition** ({lean}`Nat.add_assoc`).
+Let {lit}`a, b, c` be Nats.
+Then {lit}`(a + b) + c = a + (b + c)`.
+
+_Proof_.
+
+Induct on {lit}`a`.
+
+For base case {lit}`a = 0`,
+prove {lit}`(0 + b) + c = 0 + (b + c)`.
+
+For left-hand side:
+
+By Definition ({lean}`Nat.add`),
+{lit}`(0 + b) + c = b + c`.
+
+For right-hand side:
+
+By Definition ({lean}`Nat.add`),
+{lit}`0 + (b + c) = b + c`.
+
+Thus {lit}`(0 + b) + c = 0 + (b + c)`.
+
+Suppose inductively that {lit}`(a + b) + c = a + (b + c)`.
+
+Prove {lit}`((a++) + b) + c = (a++) + (b + c)`.
+
+For left-hand side:
+
+By Definition ({lean}`Nat.add`),
+{lit}`((a++) + b) + c = ((a + b)++) + c`.
+
+By Definition ({lean}`Nat.add`),
+{lit}`((a + b)++) + c = ((a + b) + c)++`.
+
+By induction hypothesis,
+{lit}`((a + b) + c)++ = (a + (b + c))++`.
+
+For right-hand side:
+
+By Definition ({lean}`Nat.add`),
+{lit}`(a++) + (b + c) = (a + (b + c))++`.
+
+Thus {lit}`((a++) + b) + c = (a++) + (b + c)`.
+
+This closes the induction.
+-/
 theorem Nat.add_assoc (a b c : Nat) : (a + b) + c = a + (b + c) := by
   revert a
   apply Nat.induction
-  . rw [Nat.zero_add]
-    rw [Nat.zero_add]
+  . simp only [Nat.zero_add]
   . intro n ih
-    rw [Nat.succ_add]
-    rw [Nat.succ_add]
-    rw [Nat.succ_add]
+    simp only [Nat.succ_add]
     rw [ih]
 
-/-- Proposition 2.2.6 (Cancellation law) -/
+/--
+**Proposition** (Nat.add_left_cancel).
+Let {lit}`a, b, c` be Nats such that {lit}`a + b = a + c`.
+Then {lit}`b = c`.
+
+_Proof_.
+
+Induct on {lit}`a`.
+
+For base case {lit}`a = 0`, {lit}`0 + b = 0 + c`,
+prove {lit}`b = c`.
+
+For left-hand side:
+
+By Definition ({lean}`Nat.add`),
+{lit}`0 + b = b`.
+
+For right-hand side:
+
+By Definition ({lean}`Nat.add`),
+{lit}`0 + c = c`.
+
+Thus {lit}`b = c`.
+
+Suppose inductively that {lit}`a + b = a + c`, then {lit}`b = c`.
+
+Prove {lit}`(a++) + b = (a++) + c`, then {lit}`b = c`.
+
+For left-hand side:
+
+By Definition ({lean}`Nat.add`),
+{lit}`(a++) + b = (a + b)++`.
+
+For right-hand side:
+
+By Definition ({lean}`Nat.add`),
+{lit}`(a++) + c = (a + c)++`.
+
+Thus {lit}`(a + b)++ = (a + c)++`.
+
+By Axiom ({lean}`Nat.succ_cancel`),
+{lit}`a + b = a + c`.
+
+By induction hypothesis,
+{lit}`b = c`.
+
+This closes the induction.
+-/
 theorem Nat.add_left_cancel (a b c : Nat) (habc : a + b = a + c) : b = c := by
   revert a
   apply Nat.induction
