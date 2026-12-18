@@ -36,7 +36,12 @@ postfix:100 "++" => Nat.succ
 {lit}`1 := 0++, 2 := 1++, 3 := 2++, …`.
 -/
 instance Nat.instOfNat {n : _root_.Nat} : OfNat Nat n where
-  ofNat := _root_.Nat.rec 0 (fun _ k => k++) n
+  ofNat :=
+  let rec num (n : _root_.Nat) : Nat :=
+    match n with
+    | 0     => Nat.zero
+    | k + 1 => Nat.succ (num k)
+  num n
 
 lemma Nat.zero_succ : 0++ = 1 := by rfl
 
@@ -116,6 +121,8 @@ theorem Nat.succ_ne_succ {n m : Nat} : n ≠ m → n++ ≠ m++ := by
 
 _Proof_.
 
+The original statement is equivalent to:
+
 By Definition ({lean}`Nat.instOfNat`),
 {lit}`5++ ≠ 1++`.
 
@@ -138,7 +145,7 @@ theorem Nat.six_ne_two : (6 : Nat) ≠ 2 := by
   apply Nat.succ_ne_succ
   exact Nat.four_ne_zero
 
-theorem Nat.six_ne_two' : (6 : Nat) ≠ (2 : Nat) := by
+theorem Nat.six_ne_two' : (6 : Nat) ≠ 2 := by
   decide
 
 /--
@@ -149,31 +156,55 @@ whenever {lit}`P(n)` is true, {lit}`P(n++)` is also true.
 Then {lit}`P(n)` is true for every Nat {lit}`n`.
 -/
 theorem Nat.induction (P : Nat → Prop)
-  (hbase : P 0)
-  (hind : ∀ n, P n → P (n++)) :
+  (hbase : P 0) (hind : ∀ n, P n → P (n++)) :
   ∀ n, P n := by
   intro n
   induction n with
   | zero      => exact hbase
   | succ n ih => exact hind n ih
 
-/-- Recursion. -/
-def Nat.recurse (f : Nat → Nat → Nat) (c : Nat) : Nat → Nat := fun n => match n with
+#help tactic induction
+
+/--
+**Proposition** ({lean}`Nat.recurse`).
+Suppose {lit}`fn : ℕ → ℕ`.
+Let {lit}`c` be Nat.
+Then we can assign a unique Nat {lit}`an` to each Nat {lit}`n` such that
+{lit}`a₀ = c` and {lit}`an = fn(an)`.
+
+_Proof_.
+
+Induct on {lit}`n`.
+
+For base case {lit}`n = 0`, prove {lit}`a₀ = c` is uniquely defined.
+
+By Axiom ({lean}`Nat.succ_ne_zero`),
+{lit}`a₀ = c` is uniquely defined.
+
+Suppose inductively that {lit}`an` is uniquely defined.
+
+Prove {lit}`an++ = fn(an)` is uniquely defined.
+
+By induction hypothesis and Axiom ({lean}`Nat.succ_ne_succ`),
+{lit}`an++ = fn(an)` is uniquely defined.
+-/
+def Nat.recurse (f : Nat → Nat → Nat) (c : Nat) :
+  Nat → Nat := fun n : Nat =>
+  match n with
   | 0   => c
   | k++ => f k (Nat.recurse f c k)
 
 theorem Nat.recurse_zero (f : Nat → Nat → Nat) (c : Nat) :
-  Nat.recurse f c 0 = c := rfl
+  Nat.recurse f c 0 = c := by rfl
 
 theorem Nat.recurse_succ (f : Nat → Nat → Nat) (c : Nat) (n : Nat) :
-  Nat.recurse f c (n++) = f n (Nat.recurse f c n) := rfl
+  Nat.recurse f c (n++) = f n (Nat.recurse f c n) := by rfl
 
-/-- Proposition 2.1.16 (recursive definitions) -/
 theorem Nat.eq_recurse (f : Nat → Nat → Nat) (c : Nat) (a : Nat → Nat) :
   (a 0 = c ∧ ∀ n, a (n++) = f n (a n)) ↔ a = Nat.recurse f c := by
   apply Iff.intro
   . intro ⟨h0, hsucc⟩
-    apply funext
+    apply funext -- two funcs are equal
     apply Nat.induction
     . exact h0
     . intro n ih
@@ -183,18 +214,17 @@ theorem Nat.eq_recurse (f : Nat → Nat → Nat) (c : Nat) (a : Nat → Nat) :
   . intro h
     rw [h]
     apply And.intro
-    . exact Nat.recurse_zero f c
-    . exact Nat.recurse_succ f c
+    . exact Nat.recurse_zero _ _
+    . exact Nat.recurse_succ _ _
 
 theorem Nat.recurse_unique (f : Nat → Nat → Nat) (c : Nat) :
   ∃! (a : Nat → Nat), a 0 = c ∧ ∀ n, a (n++) = f n (a n) := by
-  apply ExistsUnique.intro (Nat.recurse f c)
-  -- existence
-  . apply And.intro
-    . exact Nat.recurse_zero f c
-    . exact Nat.recurse_succ f c
-  -- uniqueness
-  . intro a
-    exact (Nat.eq_recurse f c a).mp
+  apply ExistsUnique.intro (Nat.recurse f c) -- witness
+  . apply And.intro -- existence
+    . exact Nat.recurse_zero _ _
+    . intro n
+      exact Nat.recurse_succ _ _ n
+  . intro a -- uniqueness
+    exact (Nat.eq_recurse _ _ a).mp
 
 end CHAPTER2
