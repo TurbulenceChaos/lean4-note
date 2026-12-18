@@ -4,10 +4,10 @@ import Lean4.Analysis.Add
 /-!
 # Introduction
 
-**Definition (Analysis):**
+**Definition** (Analysis).
 Analysis of real numbers, series, functions, and geometry.
 
-**Definition (Lean):**
+**Definition** (Lean).
 [Lean formalization](http://127.0.0.1:3000/.lake/build/literate-html/Lean4/Programming/).
 
 # References
