@@ -794,7 +794,7 @@ Thus {lit}`b ≠ a`.
 
 Thus {lit}`a < b`.
 -/
-example (a b : Nat) : a < b ↔ a++ ≤ b := by
+theorem Nat.lt_iff_succ_le (a b : Nat) : a < b ↔ a++ ≤ b := by
   rw [Nat.lt_iff, Nat.le_iff]
   apply Iff.intro
   . intro h
@@ -822,32 +822,79 @@ example (a b : Nat) : a < b ↔ a++ ≤ b := by
       have : a'++ ≠ 0 := by apply Nat.succ_ne_zero
       contradiction
 
-/-- a < b iff b = a + d for positive d -/
-theorem Nat.lt_iff_add_pos (a b : Nat) : a < b ↔ ∃ d : Nat, d.isPos ∧ b = a + d := by
+/--
+**Proposition** ({lean}`Nat.lt_iff_add_pos`).
+{lit}`a < b` if and only if {lit}`b = a + d` for positive {lit}`d`.
+
+_Proof_.
+
+**Prove** {lit}`a < b → b = a + d` for positive {lit}`d`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`b = a + a'` and {lit}`b ≠ a`.
+
+Prove {lit}`a' ≠ 0`.
+
+Suppose for contradiction that {lit}`a' = 0`.
+
+Then {lit}`b = a`.
+
+Contradiction.
+
+Thus {lit}`a' ≠ 0`.
+
+By Definition ({lean}`Nat.isPos`),
+{lit}`d = a'` is positive.
+
+**Prove** {lit}`b = a + d` for positive {lit}`d`, then {lit}`a < b`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`b ≤ a`.
+
+Prove {lit}`b ≠ a`.
+
+Suppose for contradiction that {lit}`b = a`.
+
+Then {lit}`b = b + d`
+
+By Lemma ({lean}`Nat.add_zero`),
+{lit}`b + 0 = b + d`.
+
+By Proposition ({lean}`Nat.add_left_cancel`),
+{lit}`0 = d`.
+
+Contradiction.
+
+Thus {lit}`b ≠ a`.
+
+Thus {lit}`a < b`.
+-/
+theorem Nat.lt_iff_add_pos (a b : Nat) :
+  a < b ↔ ∃ d : Nat, d.isPos ∧ b = a + d := by
   rw [Nat.lt_iff]
   apply Iff.intro
-  . intro ⟨h₁, h₂⟩
-    obtain ⟨a', ha'⟩ := h₁
-    have h : a' ≠ 0 := by
-      intro h
-      rw [h] at ha'
+  . intro h
+    obtain ⟨⟨a', ha'⟩, h₂⟩ := h
+    have h₃ : a' ≠ 0 := by
+      intro h'
+      rw [h'] at ha'
       rw [Nat.add_zero] at ha'
-      exact h₂ ha'.symm
+      rw [eq_comm] at ha'
+      contradiction
     use a'
     apply And.intro
-    . exact h
+    . exact h₃
     . exact ha'
   . intro h
-    obtain ⟨d, h₁, h₂⟩ := h
+    obtain ⟨d, hd, h₂⟩ := h
     apply And.intro
     . use d
     . intro h'
       rw [h'] at h₂
-      have h₃ : d = 0 := by
-        apply Nat.add_left_cancel b
-        rw [Nat.add_zero]
-        exact h₂.symm
-      exact h₁ h₃
+      nth_rw 1 [← Nat.add_zero b] at h₂
+      apply Nat.add_left_cancel at h₂
+      rw [eq_comm] at h₂
+      contradiction
 
 /-- If a < b then a ≠ b. -/
 theorem Nat.ne_of_lt (a b : Nat) : a < b → a ≠ b := by
