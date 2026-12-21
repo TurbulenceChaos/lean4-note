@@ -127,12 +127,11 @@ Thus {lit}`(n++) + 0 = (n++)`.
 This closes the induction.
 -/
 lemma Nat.add_zero (n : Nat) : n + 0 = n := by
-  revert n
-  apply Nat.induction
-  . exact Nat.zero_add _
-  . intro n ih
-    rw [Nat.succ_add]
-    rw [ih]
+  induction n with
+  | zero      => exact Nat.zero_add _
+  | succ n ih =>
+      rw [Nat.succ_add]
+      rw [ih]
 
 /--
 **Lemma** ({lean}`Nat.add_succ`).
@@ -180,12 +179,13 @@ Thus {lit}`(n++) + (m++) = ((n++) + m)++`.
 This closes the induction.
 -/
 lemma Nat.add_succ (n m : Nat) : n + (m++) = (n + m)++ := by
-  revert n
-  apply Nat.induction
-  . simp only [Nat.zero_add]
-  . intro n ih
-    simp only [Nat.succ_add]
-    rw [ih]
+  induction n with
+  | zero =>
+      rw [show Nat.zero = 0 from rfl]
+      simp only [Nat.zero_add]
+  | succ n ih =>
+      simp only [Nat.succ_add]
+      rw [ih]
 
 /--
 **Proposition** ({lean}`Nat.succ_eq_add_one`.
@@ -258,14 +258,15 @@ Thus {lit}`(n++) + m = m + (n++)`.
 This closes the induction.
 -/
 theorem Nat.add_comm (n m : Nat) : n + m = m + n := by
-  revert n
-  apply Nat.induction
-  . rw [Nat.zero_add]
-    rw [Nat.add_zero]
-  . intro n ih
-    rw [Nat.succ_add]
-    rw [Nat.add_succ]
-    rw [ih]
+  induction n with
+  | zero =>
+      rw [show Nat.zero = 0 from rfl]
+      rw [Nat.zero_add]
+      rw [Nat.add_zero]
+  | succ n ih =>
+      rw [Nat.succ_add]
+      rw [Nat.add_succ]
+      rw [ih]
 
 /--
 **Proposition** ({lean}`Nat.add_assoc`).
@@ -316,12 +317,13 @@ Thus {lit}`((a++) + b) + c = (a++) + (b + c)`.
 This closes the induction.
 -/
 theorem Nat.add_assoc (a b c : Nat) : (a + b) + c = a + (b + c) := by
-  revert a
-  apply Nat.induction
-  . simp only [Nat.zero_add]
-  . intro n ih
-    simp only [Nat.succ_add]
-    rw [ih]
+  induction a with
+  | zero =>
+      rw [show Nat.zero = 0 from rfl]
+      simp only [Nat.zero_add]
+  | succ n ih =>
+      simp only [Nat.succ_add]
+      rw [ih]
 
 /--
 **Proposition** (Nat.add_left_cancel).
@@ -372,36 +374,65 @@ By induction hypothesis,
 This closes the induction.
 -/
 theorem Nat.add_left_cancel (a b c : Nat) (habc : a + b = a + c) : b = c := by
-  revert a
-  apply Nat.induction
-  . intro hbc
-    rw [Nat.zero_add] at hbc
-    rw [Nat.zero_add] at hbc
-    rw [hbc]
-  . intro n ih hbc
-    rw [Nat.succ_add] at hbc
-    rw [Nat.succ_add] at hbc
-    have hbc' := Nat.succ_cancel hbc
-    exact ih hbc'
+  induction a with
+  | zero =>
+      rw [show Nat.zero = 0 from rfl] at habc
+      simp only [Nat.zero_add] at habc
+      exact habc
+  | succ n ih =>
+      simp only [Nat.succ_add] at habc
+      apply Nat.succ_cancel at habc
+      exact ih habc
 
-/-- Definition 2.2.7 (Positive natural number) -/
+/--
+**Definition** ({lean}`Nat.isPos`)
+Nat {lit}`n` is positive if and only if {lit}`n ≠ 0`.
+-/
 def Nat.isPos (n : Nat) : Prop := n ≠ 0
 
 theorem Nat.isPos_iff (n : Nat) : n.isPos ↔ n ≠ 0 := by rfl -- Iff.rfl
 
-/-- Proposition 2.2.8 (Positive plus natural number is positive) -/
-theorem Nat.add_pos_left (a b : Nat) (ha : a.isPos) : (a + b).isPos := by
-  revert b
-  apply Nat.induction
-  . rw [Nat.add_zero]
-    exact ha
-  . intro n ih
-    rw [Nat.add_succ]
-    exact Nat.succ_ne_zero _
+/-- **Proposition** ({lean}`Nat.add_pos_left`)
+If {lit}`a` is positive Nat and {lit}`b` is Nat.
+Then {lit}`a + b` or {lit}`b + a` is positive.
 
-theorem Nat.add_pos_right (a b : Nat) (hb : b.isPos) : (a + b).isPos := by
+_Proof_.
+
+Induct on {lit}`b`.
+
+For base case {lit}`b = 0`,
+prove {lit}`a + 0` is positive.
+
+By Lemma ({lean}`Nat.add_zero`),
+{lit}`a + 0 = a` is positive.
+
+Suppose inductively that {lit}`a + b` is positive.
+
+Prove {lit}`a + (b++)` is positive.
+
+By Lemma ({lean}`Nat.add_succ`),
+{lit}`a + (b++) = (a + b)++`.
+
+By Axiom ({lean}`Nat.succ_ne_zero`),
+{lit}`(a + b)++ ≠ 0`.
+
+Thus {lit}`a + (b++)` is positive.
+
+This closes the induction.
+-/
+theorem Nat.add_pos_left (a b : Nat) (ha : a.isPos) : (a + b).isPos := by
+  induction b with
+  | zero =>
+      rw [show Nat.zero = 0 from rfl]
+      rw [Nat.add_zero]
+      exact ha
+  | succ n ih =>
+      rw [Nat.add_succ]
+      exact Nat.succ_ne_zero _
+
+theorem Nat.add_pos_right (a b : Nat) (ha : a.isPos) : (b + a).isPos := by
   rw [add_comm]
-  exact Nat.add_pos_left _ _ hb
+  exact Nat.add_pos_left _ _ ha
 
 /-- Proposition 2.2.9 (If sum vanish, then summands vanish) -/
 theorem Nat.add_eq_zero (a b : Nat) (hab : a + b = 0) : a = 0 ∧ b = 0 := by
