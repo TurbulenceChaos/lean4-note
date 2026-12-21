@@ -392,7 +392,8 @@ def Nat.isPos (n : Nat) : Prop := n ≠ 0
 
 theorem Nat.isPos_iff (n : Nat) : n.isPos ↔ n ≠ 0 := by rfl -- Iff.rfl
 
-/-- **Proposition** ({lean}`Nat.add_pos_left`)
+/--
+**Proposition** ({lean}`Nat.add_pos_left`).
 If {lit}`a` is positive Nat and {lit}`b` is Nat.
 Then {lit}`a + b` or {lit}`b + a` is positive.
 
@@ -896,28 +897,76 @@ theorem Nat.lt_iff_add_pos (a b : Nat) :
       rw [eq_comm] at h₂
       contradiction
 
-/-- If a < b then a ≠ b. -/
-theorem Nat.ne_of_lt (a b : Nat) : a < b → a ≠ b := by
-  intro h
-  exact h.2
+/--
+**Proposition** ({lean}`Nat.not_lt_of_gt`).
+If {lit}`a > b` and {lit}`a < b`, then contradiction.
 
-/-- If a > b then a ≠ b. -/
-theorem Nat.ne_of_gt (a b : Nat) : a > b → a ≠ b := by
-  intro h
-  exact h.2.symm
+_Proof_.
 
-/-- If a > b and a < b, then contradiction. -/
+By Definition ({lean}`Nat.instLE`),
+{lit}`a ≥ b` and {lit}`a ≤ b` and {lit}`a ≠ b`.
+
+By Proposition ({lean}`Nat.ge_antisymm`),
+{lit}`a = b`.
+
+Contradiction.
+-/
 theorem Nat.not_lt_of_gt (a b : Nat) : a < b ∧ a > b → False := by
   intro h
-  have : a = b := Nat.ge_antisymm (Nat.le_of_lt h.2) (Nat.le_of_lt h.1)
-  have : a ≠ b := Nat.ne_of_lt _ _ h.1
+  obtain ⟨h₁, h₂⟩ := h
+  have : a = b := Nat.ge_antisymm h₂.1 h₁.1
+  have : a ≠ b := h₁.2
   contradiction
 
+/--
+**Proposition** ({lean}`Nat.not_lt_of_gt`).
+{lit}`a < a`.
+
+_Proof_.
+
+By Proposition ({lean}`Nat.not_lt_of_gt`),
+{lit}`a < a ∧ a > a → False`.
+-/
 theorem Nat.not_lt_self {a : Nat} (h : a < a) : False := by
-  have : a ≠ a := h.2
-  contradiction
+  have h' : a > a := h
+  apply Nat.not_lt_of_gt a a
+  exact ⟨h, h'⟩
 
-theorem Nat.le_of_le_of_lt {a b c : Nat} (hab : a ≤ b) (hbc : b < c) : a < c := by
+/--
+**Proposition** ({lean}`Nat.not_lt_of_gt`).
+If {lit}`a ≤ b` and {lit}`b < c`, then {lit}`a < c`.
+
+_Proof_.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`b = a + a'`.
+
+By Proposition ({lean}`Nat.lt_iff_add_pos`),
+{lit}`c = b + d` for positive {lit}`d`.
+
+Then {lit}`c = a + d + a'`.
+
+By Proposition ({lean}`Nat.add_pos_left`),
+{lit}`d + a'` is positive.
+
+By Proposition ({lean}`Nat.lt_iff_add_pos`),
+{lit}`a < c`.
+-/
+theorem Nat.le_of_le_of_lt {a b c : Nat} (hab : a ≤ b) (hbc : b < c) :
+  a < c := by
+  rw [Nat.le_iff] at hab
+  rw [Nat.lt_iff_add_pos] at *
+  obtain ⟨a', ha'⟩ := hab
+  obtain ⟨d, hd, h₂⟩ := hbc
+  rw [ha', Nat.add_assoc, Nat.add_comm a'] at h₂
+  have h' : d + a' ≠ 0 := Nat.add_pos_left _ hd
+  use d + a'
+  apply And.intro
+  . exact h'
+  . exact h₂
+
+theorem Nat.le_of_le_of_lt' {a b c : Nat} (hab : a ≤ b) (hbc : b < c) :
+  a < c := by
   have hac : a ≤ c := Nat.le_trans hab hbc.1
   have h : a ≠ c := by
     intro h₁
