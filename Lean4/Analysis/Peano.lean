@@ -147,7 +147,7 @@ contradiction.
 Thus {lit}`6 ≠ 2`.
 -/
 theorem Nat.six_ne_two : (6 : Nat) ≠ 2 := by
-  by_contra h
+  intro h
   change 5++ = 1++ at h
   apply Nat.succ_cancel at h
   change 4++ = 0++ at h
@@ -231,11 +231,11 @@ theorem Nat.eq_recurse (f : Nat → Nat → Nat) (c : Nat) (a : Nat → Nat) :
 theorem Nat.recurse_unique (f : Nat → Nat → Nat) (c : Nat) :
   ∃! (a : Nat → Nat), a 0 = c ∧ ∀ n, a (n++) = f n (a n) := by
   apply ExistsUnique.intro (Nat.recurse f c) -- witness
-  . apply And.intro -- existence
+  . apply And.intro
     . exact Nat.recurse_zero _ _
     . intro n
       exact Nat.recurse_succ _ _ n
-  . intro a -- uniqueness
+  . intro a
     exact (Nat.eq_recurse _ _ a).mp
 
 end CHAPTER2

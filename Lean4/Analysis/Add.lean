@@ -321,7 +321,7 @@ theorem Nat.add_assoc (a b c : Nat) : (a + b) + c = a + (b + c) := by
   | zero =>
       rw [show Nat.zero = 0 from rfl]
       simp only [Nat.zero_add]
-  | succ n ih =>
+  | succ a ih =>
       simp only [Nat.succ_add]
       rw [ih]
 
@@ -379,13 +379,13 @@ theorem Nat.add_left_cancel (a b c : Nat) (habc : a + b = a + c) : b = c := by
       rw [show Nat.zero = 0 from rfl] at habc
       simp only [Nat.zero_add] at habc
       exact habc
-  | succ n ih =>
+  | succ a ih =>
       simp only [Nat.succ_add] at habc
       apply Nat.succ_cancel at habc
       exact ih habc
 
 /--
-**Definition** ({lean}`Nat.isPos`)
+**Definition** ({lean}`Nat.isPos`).
 Nat {lit}`n` is positive if and only if {lit}`n ≠ 0`.
 -/
 def Nat.isPos (n : Nat) : Prop := n ≠ 0
@@ -420,54 +420,103 @@ Thus {lit}`a + (b++)` is positive.
 
 This closes the induction.
 -/
-theorem Nat.add_pos_left (a b : Nat) (ha : a.isPos) : (a + b).isPos := by
+theorem Nat.add_pos_left {a : Nat} (b : Nat) (ha : a.isPos) : (a + b).isPos := by
   induction b with
   | zero =>
       rw [show Nat.zero = 0 from rfl]
       rw [Nat.add_zero]
       exact ha
-  | succ n ih =>
+  | succ b ih =>
       rw [Nat.add_succ]
       exact Nat.succ_ne_zero _
 
-theorem Nat.add_pos_right (a b : Nat) (ha : a.isPos) : (b + a).isPos := by
+theorem Nat.add_pos_right {a : Nat} (b : Nat) (ha : a.isPos) : (b + a).isPos := by
   rw [add_comm]
-  exact Nat.add_pos_left _ _ ha
+  exact Nat.add_pos_left _ ha
 
-/-- Proposition 2.2.9 (If sum vanish, then summands vanish) -/
+/--
+**Proposition** ({lean}`Nat.add_eq_zero`)
+If {lit}`a, b` are Nats such that {lit}`a + b = 0`,
+then {lit}`a = 0` and {lit}`b = 0`.
+
+_Proof_.
+
+Suppose for contradiction that either {lit}`a` or {lit}`b` is positive.
+
+By Proposition ({lean}`Nat.add_pos_left`) or ({lean}`Nat.add_pos_right`),
+{lit}`a + b` is positive.
+
+Contradiction.
+
+Thus {lit}`a = 0` and {lit}`b = 0`.
+-/
 theorem Nat.add_eq_zero (a b : Nat) (hab : a + b = 0) : a = 0 ∧ b = 0 := by
   apply And.intro
-  . by_contra ha
-    rw [← ne_eq] at ha
-    -- rw [← Nat.isPos_iff] at ha
-    have : (a + b).isPos := Nat.add_pos_left a b ha
+  . by_contra h
+    rw [← ne_eq] at h
+    have : (a + b).isPos := Nat.add_pos_left _ h
     contradiction
-  . by_contra hb
-    rw [← ne_eq] at hb
-    -- rw [← Nat.isPos_iff] at hb
-    have : (a + b).isPos := Nat.add_pos_right a b hb
+  . by_contra h
+    rw [← ne_eq] at h
+    have : (a + b).isPos := Nat.add_pos_right _ h
     contradiction
 
+/--
+**Lemma** ({lean}`Nat.uniq_succ_eq`).
+Let {lit}`a` be a positive Nat.
+Then there exists only one Nat {lit}`b` such that {lit}`b++ = a`.
+
+_Proof_.
+
+**Existence**:
+
+Induct on {lit}`a`.
+
+For base case {lit}`a = 0`,
+prove there exists Nat {lit}`b` such that {lit}`b++ = 0`.
+
+Since {lit}`a` is positive, contradiction.
+
+Suppose inductively that
+there exists Nat {lit}`b` such that {lit}`b++ = a`.
+
+Prove there exists Nat {lit}`b` such that {lit}`b'++ = a++`.
+
+Let {lit}`b' = a`, then {lit}`a++ = a++`.
+
+This closes the induction.
+
+**Uniqueness**:
+
+Suppose {lit}`b++ = a` and {lit}`b'++ = a`.
+
+Then {lit}`b++ = b'++`.
+
+By Axiom ({lean}`Nat.succ_cancel`),
+{lit}`b = b'`.
+-/
 lemma Nat.uniq_succ_eq (a : Nat) (ha : a.isPos) : ∃! b, b++ = a := by
   apply existsUnique_of_exists_of_unique
   -- existence
-  . revert a
-    apply Nat.induction
-    . intro h0
-      contradiction
-    . intro n ih hn
-      have h : n++ = n++ := rfl
-      apply Exists.intro n h
+  . induction a with
+    | zero      => contradiction
+    | succ a ih => use a
   -- uniqueness
-  . intro b b' hba hb'a
-    have h : b++ = b'++ := hba.trans hb'a.symm
-    exact Nat.succ_cancel h
+  . intro b b' hb hb'
+    rw [← hb'] at hb
+    apply Nat.succ_cancel at hb
+    exact hb
 
-/-- Definition 2.2.11 (Ordering of Nat) -/
-instance : LE Nat where -- define ≤ on Nat
+/--
+**Definition** ({lean}`Nat.instLE`).
+Let {lit}`a, b` be Nats.
+- {lit}`n ≥ m` or {lit}`n ≤ m` if and only if {lit}`n = m + a` for some Nat {lit}`a`.
+- {lit}`n > m` or {lit}`n < m` if and only if {lit}`n ≥ m` and {lit}`n ≠ m`.
+-/
+instance Nat.instLE : LE Nat where
   le n m := ∃ a : Nat, m = n + a
 
-instance : LT Nat where -- define < on Nat
+instance Nat.instLT : LT Nat where
   lt n m := n ≤ m ∧ n ≠ m
 
 lemma Nat.le_iff (n m : Nat) : n ≤ m ↔ ∃ a : Nat, m = n + a := by rfl
@@ -478,7 +527,7 @@ lemma Nat.ge_iff_le (n m : Nat) : n ≥ m ↔ m ≤ n := by rfl
 
 lemma Nat.gt_iff_lt (n m : Nat) : n > m ↔ m < n := by rfl
 
-lemma Nat.le_of_lt {n m : Nat} (hnm : n < m) : n ≤ m := hnm.left
+lemma Nat.le_of_lt {n m : Nat} (hnm : n < m) : n ≤ m := hnm.1
 
 lemma Nat.le_iff_lt_or_eq (n m : Nat) : n ≤ m ↔ n < m ∨ n = m := by
   rw [Nat.le_iff]
@@ -489,120 +538,273 @@ lemma Nat.le_iff_lt_or_eq (n m : Nat) : n ≤ m ↔ n < m ∨ n = m := by
     rw [Nat.add_zero]
   . simp [h]
 
+/--
+**Example**.
+{lit}`8 > 5`.
+
+_Proof_.
+
+Prove {lit}`8 ≥ 5` and {lit}`8 ≠ 5`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`8 = 5 + 3`, then {lit}`8 ≥ 5`.
+-/
 example : (8 : Nat) > 5 := by
-  rw [Nat.gt_iff_lt]
-  rw [Nat.lt_iff]
+  rw [Nat.gt_iff_lt, Nat.lt_iff]
   apply And.intro
   . use 3
     rfl
   . decide
 
-lemma Nat.succ_ne_self (n : Nat) : n++ ≠ n := by
-  revert n
-  apply Nat.induction
-  . exact Nat.succ_ne_zero _
-  . intro n ih
-    exact Nat.succ_ne_succ ih
+/--
+**Proposition** ({lean}`Nat.succ_gt_self`).
+Let {lit}`n` be Nat.
+Then {lit}`n++ > n`.
 
+_Proof_.
+
+**Prove** {lit}`n++ ≥ n`
+
+By Proposition ({lean}`Nat.one_add`) and Proposition ({lean}`Nat.add_comm`),
+{lit}`n++ = n + 1`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`n++ ≥ n`.
+
+**Prove** {lit}`n++ ≠ n`.
+
+Suppose for contradiction that {lit}`n++ = n`.
+
+By Lemma {lean}`Nat.add_zero`,
+{lit}`n + 1 = n + 0`.
+
+By Proposition ({lean}`Nat.add_left_cancel`),
+{lit}`1 = 0`.
+
+Contradiction.
+
+Thus {lit}`n++ ≠ n`.
+-/
 theorem Nat.succ_gt_self (n : Nat) : n++ > n := by
-  rw [Nat.gt_iff_lt]
-  rw [Nat.lt_iff]
+  rw [Nat.gt_iff_lt, Nat.lt_iff]
   apply And.intro
   . use 1
     exact Nat.succ_eq_add_one _
-  . exact (Nat.succ_ne_self n).symm
+  . intro h
+    rw [Nat.succ_eq_add_one] at h
+    nth_rw 1 [← Nat.add_zero n] at h
+    apply Nat.add_left_cancel at h
+    contradiction
 
-/-- Proposition 2.2.12 (Properties of oder for Nat)
+/--
+**Proposition** ({lean}`Nat.ge_refl`).
+Let {lit}`a, b, c` be Nats.
 
-(a) (Order is reflexive) -/
+Then {lit}`a ≥ a`.
+
+_Proof_.
+
+By Lemma ({lean}`Nat.add_zero`),
+{lit}`a = a + 0`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`a ≥ a`.
+-/
 theorem Nat.ge_refl (a : Nat) : a ≥ a := by
-  rw [Nat.ge_iff_le]
-  rw [Nat.le_iff]
+  rw [Nat.ge_iff_le, Nat.le_iff]
   use 0
   rw [Nat.add_zero]
 
-@[refl] -- allow {lean}`rfl` tactic to work for inequalities
 theorem Nat.le_refl (a : Nat) : a ≤ a := a.ge_refl
 
-example (a b : Nat) : a + b ≥ a + b := by rfl
+/--
+**Proposition** ({lean}`Nat.ge_trans`).
+If {lit}`a ≥ b` and {lit}`b ≥ c`, then {lit}`a ≥ c`.
 
-/-- (b) (Order is transitive) -/
+_Proof_.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`a = b + b'` and {lit}`b = c + c'`.
+
+Then {lit}`a = c + c' + b'`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`a ≥ c`.
+-/
 theorem Nat.ge_trans {a b c : Nat} (hab : a ≥ b) (hbc : b ≥ c) : a ≥ c := by
-  rw [Nat.ge_iff_le] at hab
-  rw [Nat.ge_iff_le] at hbc
-  rw [Nat.le_iff] at hab
-  rw [Nat.le_iff] at hbc
-  rw [Nat.ge_iff_le]
-  rw [Nat.le_iff]
+  rw [Nat.ge_iff_le, Nat.le_iff] at hab hbc
+  rw [Nat.ge_iff_le, Nat.le_iff]
   obtain ⟨b', hb'⟩ := hab
   obtain ⟨c', hc'⟩ := hbc
-  use c' + b'
-  rw [hb']
-  rw [hc']
-  rw [Nat.add_assoc]
-
-theorem Nat.le_trans {a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := Nat.ge_trans hbc hab
-
-/-- (c) (Order is anti-symmetric) -/
-theorem Nat.ge_antisymm {a b : Nat} (hab : a ≥ b) (hba : b ≥ a) : a = b := by
-  rw [Nat.ge_iff_le] at hab
-  rw [Nat.ge_iff_le] at hba
-  rw [Nat.le_iff] at hab
-  rw [Nat.le_iff] at hba
-  obtain ⟨a', ha'⟩ := hba
-  obtain ⟨b', hb'⟩ := hab
-  rw [ha'] at hb'
+  rw [hc'] at hb'
   rw [Nat.add_assoc] at hb'
-  have h : 0 = a' + b' := by
-    apply Nat.add_left_cancel a
-    rw [Nat.add_zero]
-    exact hb'
-  have h' : a' = 0 := (Nat.add_eq_zero a' b' h.symm).left
-  rw [ha']
-  rw [h']
-  rw [Nat.add_zero]
+  use c' + b'
 
-/-- (d) Addition preserves order -/
+theorem Nat.le_trans {a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c :=
+  Nat.ge_trans hbc hab
+
+/--
+**Proposition** ({lean}`Nat.ge_antisymm`).
+If {lit}`a ≥ b` and {lit}`b ≥ a`, then {lit}`a = b`.
+
+_Proof_.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`a = b + b'` and {lit}`b = a + a'`.
+
+Then {lit}`a = a + a' + b'`.
+
+By Lemma ({lean}`Nat.add_zero`),
+{lit}`a + 0 = a + a' + b'`.
+
+By Proposition ({lean}`Nat.add_left_cancel`),
+{lit}`0 = a' + b'`.
+
+By Proposition ({lean}`Nat.add_eq_zero`),
+{lit}`a' = 0` and {lit}`b' = 0`.
+
+Then {lit}`a = b`.
+-/
+theorem Nat.ge_antisymm {a b : Nat} (hab : a ≥ b) (hba : b ≥ a) : a = b := by
+  rw [Nat.ge_iff_le, Nat.le_iff] at hab hba
+  obtain ⟨b', hb'⟩ := hab
+  obtain ⟨a', ha'⟩ := hba
+  rw [ha'] at hb'
+  nth_rw 1 [← Nat.add_zero a] at hb'
+  rw [Nat.add_assoc] at hb'
+  apply Nat.add_left_cancel at hb'
+  rw [eq_comm] at hb'
+  apply Nat.add_eq_zero at hb'
+  rw [hb'.1, Nat.add_zero, eq_comm] at ha'
+  exact ha'
+
+/--
+**Proposition** ({lean}`Nat.add_ge_add_right`).
+{lit}`a ≥ b` if and only if {lit}`a + c ≥ b + c`.
+
+_Proof_.
+
+**Prove** {lit}`a ≥ b → a + c ≥ b + c`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`a = b + b'`.
+
+Then {lit}`a + c = b + c + b'`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`a + c ≥ b + c`.
+
+**Prove** {lit}`a + c ≥ b + c → a ≥ b`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`a + c = b + c + c'`.
+
+By Proposition ({lean}`Nat.add_left_cancel`),
+{lit}`a = b + c'`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`a ≥ b`.
+-/
 theorem Nat.add_ge_add_right (a b c : Nat) : a ≥ b ↔ a + c ≥ b + c := by
-  simp only [Nat.ge_iff_le]
-  simp only [Nat.le_iff]
+  simp only [Nat.ge_iff_le, Nat.le_iff]
   apply Iff.intro
-  · intro h
+  . intro h
     obtain ⟨b', hb'⟩ := h
+    have h' : a + c = b + b' + c := by
+      rw [hb']
+    rw [Nat.add_assoc, Nat.add_comm b', ← Nat.add_assoc] at h'
     use b'
-    rw [hb']
-    rw [Nat.add_assoc, Nat.add_comm b', Nat.add_assoc]
-  · intro h
-    obtain ⟨b', hb'⟩ := h
-    use b'
-    rw [Nat.add_comm] at hb'
-    rw [Nat.add_comm b] at hb'
-    rw [Nat.add_assoc] at hb'
-    exact Nat.add_left_cancel _ _ _ hb'
+  . intro h
+    obtain ⟨c', hc'⟩ := h
+    rw [Nat.add_comm, Nat.add_comm b, Nat.add_assoc] at hc'
+    apply Nat.add_left_cancel at hc'
+    use c'
 
 theorem Nat.add_ge_add_left (a b c:Nat) : a ≥ b ↔ c + a ≥ c + b := by
   simp only [Nat.add_comm]
-  exact Nat.add_ge_add_right _ _ _
+  apply Nat.add_ge_add_right
 
-theorem Nat.add_le_add_right (a b c:Nat) : a ≤ b ↔ a + c ≤ b + c := Nat.add_ge_add_right _ _ _
+theorem Nat.add_le_add_right (a b c:Nat) : a ≤ b ↔ a + c ≤ b + c := by
+  apply Nat.add_ge_add_right
 
-theorem Nat.add_le_add_left (a b c:Nat) : a ≤ b ↔ c + a ≤ c + b := Nat.add_ge_add_left _ _ _
+theorem Nat.add_le_add_left (a b c:Nat) : a ≤ b ↔ c + a ≤ c + b := by
+  apply Nat.add_ge_add_left
 
-/-- (e) a < b iff a++ ≤ b -/
-theorem Nat.lt_iff_succ_le (a b : Nat) : a < b ↔ a++ ≤ b := by
-  rw [Nat.lt_iff]
-  rw [Nat.le_iff]
+/--
+**Proposition** ({lean}`Nat.lt_iff_succ_le`).
+{lit}`a < b` if and only if {lit}`a++ ≤ b`.
+
+_Proof_.
+
+**Prove** {lit}`a < b → a++ ≤ b`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`b = a + a'` and {lit}`b ≠ a`.
+
+Prove {lit}`a' ≠ 0`.
+
+Suppose for contradiction that {lit}`a' = 0`.
+
+Then {lit}`b = a`.
+
+Contradiction.
+
+Thus {lit}`a' ≠ 0`.
+
+By Proposition ({lean}`Nat.uniq_succ_eq`),
+{lit}`a' = c++`.
+
+Then {lit}`b = a + (c++)`.
+
+By Lemma ({lean}`Nat.add_succ`) and Definition ({lean}`Nat.add`),
+{lit}`b = (a + c)++ = (a++) + c`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`a++ ≤ b`.
+
+**Prove** {lit}`a++ ≤ b → a < b`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`b = (a++) + a'`.
+
+By Definition ({lean}`Nat.add`) and Lemma ({lean}`Nat.add_succ`),
+{lit}`b = (a + a')++ = a + (a'++)`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`a ≤ b`.
+
+Prove {lit}`b ≠ a`.
+
+Suppose for contradiction that {lit}`b = a`.
+
+Then {lit}`b = b + (a'++)`.
+
+By Lemma ({lean}`Nat.add_zero`),
+{lit}`b + 0 = b + (a'++)`.
+
+By Proposition ({lean}`Nat.add_left_cancel`),
+{lit}`0 = a'++`.
+
+By Proposition ({lean}`Nat.succ_ne_zero`),
+{lit}`(a'++) ≠ 0`.
+
+Contradiction.
+
+Thus {lit}`b ≠ a`.
+
+Thus {lit}`a < b`.
+-/
+example (a b : Nat) : a < b ↔ a++ ≤ b := by
+  rw [Nat.lt_iff, Nat.le_iff]
   apply Iff.intro
-  . intro ⟨h₁, h₂⟩
-    obtain ⟨a', ha'⟩ := h₁
-    have h : a' ≠ 0 := by
-      by_contra h
-      rw [h] at ha'
-      rw [Nat.add_zero] at ha'
-      exact h₂ ha'.symm
-    have h' : ∃! c, c++ = a' := by
-      apply Nat.uniq_succ_eq a' h
-    obtain ⟨c, hc, _⟩ := h'
+  . intro h
+    obtain ⟨⟨a', ha'⟩, h₂⟩ := h
+    have h₃ : a' ≠ 0 := by
+      intro h'
+      rw [h', Nat.add_zero, eq_comm] at ha'
+      contradiction
+    apply Nat.uniq_succ_eq at h₃
+    obtain ⟨c, hc, _⟩ := h₃
     rw [← hc] at ha'
     rw [Nat.add_succ] at ha'
     rw [← Nat.succ_add] at ha'
@@ -612,14 +814,13 @@ theorem Nat.lt_iff_succ_le (a b : Nat) : a < b ↔ a++ ≤ b := by
     rw [Nat.succ_add] at ha'
     rw [← Nat.add_succ] at ha'
     apply And.intro
-    . use (a'++) -- placed inside ()
+    . use (a'++)
     . intro h
-      rw [ha'] at h
-      have h' : 0 = a'++ := by
-        apply Nat.add_left_cancel a
-        rw [Nat.add_zero]
-        exact h
-      contradiction -- injection h'
+      rw [h] at ha'
+      nth_rw 1 [← Nat.add_zero b] at ha'
+      apply Nat.add_left_cancel at ha'
+      have : a'++ ≠ 0 := by apply Nat.succ_ne_zero
+      contradiction
 
 /-- a < b iff b = a + d for positive d -/
 theorem Nat.lt_iff_add_pos (a b : Nat) : a < b ↔ ∃ d : Nat, d.isPos ∧ b = a + d := by
