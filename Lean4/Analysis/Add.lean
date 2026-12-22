@@ -530,14 +530,89 @@ lemma Nat.gt_iff_lt (n m : Nat) : n > m ↔ m < n := by rfl
 
 lemma Nat.le_of_lt {n m : Nat} (hnm : n < m) : n ≤ m := hnm.1
 
+/--
+**Lemma** (Nat.le_iff_lt_or_eq).
+Let {lit}`n, m` be Nats.
+Then {lit}`n ≤ m ↔ n < m ∨ n = m`.
+
+_Proof_.
+
+**Prove** {lit}`n ≤ m → n < m ∨ n = m`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`m = n + n'`.
+
+If {lit}`n' = 0`,
+then by Lemma ({lean}`Nat.add_zero`),
+{lit}`n = m`.
+
+Thus {lit}`n ≤ m → n < m ∨ n = m`.
+
+If {lit}`n' ≠ 0`, prove {lit}`n ≠ m`.
+
+Suppose for contradiction that {lit}`n = m`.
+
+By Definition ({lean}`Nat.add`),
+{lit}`m + 0 = m + n'`.
+
+By Proposition ({lean}`Nat.add_left_cancel`),
+{lit}`0 = n'`.
+
+Contradiction.
+
+Thus {lit}`n ≠ m`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`n < m`.
+
+Thus {lit}`n ≤ m → n < m ∨ n = m`.
+
+**Prove** {lit}`n < m ∨ n = m → n ≤ m`.
+
+If {lit}`n = m`,
+then by Lemma ({lean}`Nat.add_zero`),
+{lit}`m = n + 0`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`n ≤ m`.
+
+Thus {lit}`n < m ∨ n = m → n ≤ m`.
+
+If {lit}`n < m`,
+then by Definition ({lean}`Nat.instLE`),
+{lit}`n ≤ m`.
+
+Thus {lit}`n < m ∨ n = m → n ≤ m`.
+
+Thus {lit}`n ≤ m ↔ n < m ∨ n = m`.
+-/
 lemma Nat.le_iff_lt_or_eq (n m : Nat) : n ≤ m ↔ n < m ∨ n = m := by
-  rw [Nat.le_iff]
-  rw [Nat.lt_iff]
-  by_cases h : n = m
-  . simp [h]
-    use 0
-    rw [Nat.add_zero]
-  . simp [h]
+  rw [Nat.le_iff, Nat.lt_iff]
+  apply Iff.intro
+  . intro h
+    obtain ⟨n', hn'⟩ := h
+    by_cases h' : n' = 0
+    . rw [h', Nat.add_zero, eq_comm] at hn'
+      right
+      exact hn'
+    . rw [← ne_eq] at h'
+      have h₁ : n ≠ m := by
+        by_contra h₂
+        rw [h₂] at hn'
+        nth_rw 1 [← Nat.add_zero m] at hn'
+        apply Nat.add_left_cancel at hn'
+        rw [eq_comm] at hn'
+        contradiction
+      left
+      apply And.intro
+      . use n'
+      . exact h₁
+  . intro h
+    obtain ⟨⟨n', hn'⟩, h₂⟩ | h₃ := h
+    . use n'
+    . use 0
+      rw [Nat.add_zero, eq_comm]
+      exact h₃
 
 /--
 **Example**.
@@ -898,6 +973,32 @@ theorem Nat.lt_iff_add_pos (a b : Nat) :
       contradiction
 
 /--
+**Proposition** (Nat.ne_of_lt)
+If {lit}`a < b`, then {lit}`a ≠ b`.
+
+_Proof_.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`a ≠ b`.
+-/
+theorem Nat.ne_of_lt (a b : Nat) : a < b → a ≠ b := by
+  intro h
+  exact h.2
+
+/--
+**Proposition** (Nat.ne_of_gt)
+If {lit}`a > b`, then {lit}`a ≠ b`.
+
+_Proof_.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`a ≠ b`.
+-/
+theorem Nat.ne_of_gt (a b : Nat) : a > b → a ≠ b := by
+  intro h
+  exact h.2.symm
+
+/--
 **Proposition** ({lean}`Nat.not_lt_of_gt`).
 If {lit}`a > b` and {lit}`a < b`, then contradiction.
 
@@ -952,8 +1053,7 @@ By Proposition ({lean}`Nat.add_pos_left`),
 By Proposition ({lean}`Nat.lt_iff_add_pos`),
 {lit}`a < c`.
 -/
-theorem Nat.le_of_le_of_lt {a b c : Nat} (hab : a ≤ b) (hbc : b < c) :
-  a < c := by
+theorem Nat.lt_of_le_of_lt {a b c : Nat} (hab : a ≤ b) (hbc : b < c) : a < c := by
   rw [Nat.le_iff] at hab
   rw [Nat.lt_iff_add_pos] at *
   obtain ⟨a', ha'⟩ := hab
@@ -965,24 +1065,94 @@ theorem Nat.le_of_le_of_lt {a b c : Nat} (hab : a ≤ b) (hbc : b < c) :
   . exact h'
   . exact h₂
 
-theorem Nat.le_of_le_of_lt' {a b c : Nat} (hab : a ≤ b) (hbc : b < c) :
-  a < c := by
-  have hac : a ≤ c := Nat.le_trans hab hbc.1
-  have h : a ≠ c := by
-    intro h₁
-    rw [h₁] at hab
-    have h₂ : b = c := Nat.ge_antisymm hab hbc.1
-    have h₃ : b ≠ c := Nat.ne_of_lt _ _ hbc
-    contradiction
-  apply And.intro hac h
+/--
+**Proposition** ({lean}`Nat.zero_le`).
+{lit}`0 ≤ a`.
 
+_Proof_.
+
+By Definition ({lean}`Nat.add`),
+{lit}`a = 0 + a`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`0 ≤ a`.
+-/
 theorem Nat.zero_le (a : Nat) : 0 ≤ a := by
   rw [Nat.le_iff]
   use a
   rw [Nat.zero_add]
 
-/-- Proposition 2.2.13 (Trichotomy of order for Nat) -/
+/-- **Proposition** ({lean}`Nat.trichotomous`).
+Exactly one of the following statement is true:
+{lit}`a < b, a = b, a > b`.
+
+_Proof_.
+
+**Prove** at least one of {lit}`a < b, a = b, a > b` is true.
+
+Induct on {lit}`a`.
+
+For base case {lit}`a = 0`,
+prove at least one of {lit}`0 < b, 0 = b, 0 > b` is true.
+
+By Definition ({lean}`Nat.add`),
+{lit}`b = 0 + b`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`0 ≤ b`.
+
+Suppose inductively that at least one of {lit}`a < b, a = b, a > b` is true.
+
+Prove at least one of {lit}`a++ < b, a++ = b, a++ > b` is true.
+
+If {lit}`a < b`, then by Proposition ({lean}`Nat.lt_iff_succ_le`),
+{lit}`a++ ≤ b`.
+
+If {lit}`a = b`, then by Proposition ({lean}`Nat.succ_eq_add_one`),
+{lit}`a++ = a + 1 = b + 1`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`a++ ≥ b`.
+
+If {lit}`a > b`, then by Proposition ({lean}`Nat.lt_iff_add_pos`),
+{lit}`a = b + d` for positive Nat {lit}`d`.
+
+By Proposition ({lean}`Nat.succ_eq_add_one`),
+{lit}`a++ = a + 1 = b + d + 1`.
+
+By Proposition ({lean}`Nat.add_pos_left`),
+{lit}`d + 1` is positive.
+
+By Proposition ({lean}`Nat.lt_iff_add_pos`),
+{lit}`a++ > b`.
+
+**Prove** no more than one of {lit}`a < b, a = b, a > b` is true.
+
+If {lit}`a < b`,
+then by Definition ({lean}`Nat.instLE`),
+{lit}`a ≠ b`.
+
+If {lit}`a > b`,
+then by Definition ({lean}`Nat.instLE`),
+{lit}`a ≠ b`.
+
+If {lit}`a < b` and {lit}`a > b`,
+then by Proposition ({lean}`Nat.ge_antisymm`),
+{lit}`a = b`.
+Contradiction.
+
+Thus no more than one of {lit}`a < b, a = b, a > b` is true.
+-/
 theorem Nat.trichotomous (a b : Nat) : a < b ∨ a = b ∨ a > b := by
+  induction a with
+  | zero =>
+      rw [show Nat.zero = 0 from rfl]
+      have h : 0 ≤ b := Nat.zero_le _
+      tauto
+  | succ =>
+      sorry
+
+theorem Nat.trichotomous' (a b : Nat) : a < b ∨ a = b ∨ a > b := by
   -- rw [gt_iff_lt]
   -- simp only [Nat.lt_iff]
   revert a
