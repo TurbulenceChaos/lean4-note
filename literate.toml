@@ -5,7 +5,8 @@ order = [
     "Lean4.Programming", 
     "Lean4.Analysis",
         "Lean4.Analysis.Peano",
-        "Lean4.Analysis.Add" 
+        "Lean4.Analysis.Add",
+        "Lean4.Analysis.Mul" 
 ]
 
 [modules."Lean4.Programming"]
@@ -19,3 +20,6 @@ title = "2.1 Peano Axioms"
 
 [modules."Lean4.Analysis.Add"]
 title = "2.2 Addition"
+
+[modules."Lean4.Analysis.Mul"]
+title = "2.3 Multiplication"

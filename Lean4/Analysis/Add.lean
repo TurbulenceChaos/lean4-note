@@ -8,7 +8,7 @@ namespace CHAPTER2
 **Definition** ({lean}`Nat.add`).
 Let {lit}`n, m` be Nats.
 Define {lit}`0 + m := m` and {lit}`(n++) + m := (n + m)++`,
-where {lit}`an = n + m` and {lit}`fn(an) = (an)++`.
+where {lit}`a₀ = m`, {lit}`an = n + m` and {lit}`an++ = fn(an) = (an)++`.
 -/
 def Nat.add (n m : Nat) : Nat := Nat.recurse (fun _ sum => sum++) m n
 
@@ -42,9 +42,7 @@ By Definition ({lean}`Nat.add`),
 Thus {lit}`1 + m = m++`.
 -/
 theorem Nat.one_add (m : Nat) : 1 + m = m++ := by
-  rw [show 1 = 0++ from rfl]
-  rw [Nat.succ_add]
-  rw [Nat.zero_add]
+  rw [← Nat.zero_succ, Nat.succ_add, Nat.zero_add]
 
 /--
 **Proposition** ({lean}`Nat.two_add`).
@@ -66,9 +64,7 @@ By Proposition ({lean}`Nat.one_add`),
 Thus {lit}`2 + m = (m++)++`.
 -/
 theorem Nat.two_add (m : Nat) : 2 + m = (m++)++ := by
-  rw [show 2 = 1++ from rfl]
-  rw [Nat.succ_add]
-  rw [Nat.one_add]
+  rw [← Nat.one_succ, Nat.succ_add, Nat.one_add]
 
 /--
 **Example**.
@@ -208,9 +204,7 @@ By Lemma ({lean}`Nat.add_zero`),
 Thus {lit}`n++ = n + 1`.
 -/
 theorem Nat.succ_eq_add_one (n : Nat) : n++ = n + 1 := by
-  rw [show 1 = 0++ from rfl]
-  rw [Nat.add_succ]
-  rw [Nat.add_zero]
+  rw [← Nat.zero_succ, Nat.add_succ, Nat.add_zero]
 
 /--
 **Proposition** ({lean}`Nat.add_comm`).
@@ -1157,7 +1151,7 @@ lemma Nat.ge_zero (n : Nat) : n ≥ 0 := by
 
 /--
 **Lemma** ({lean}`Nat.le_iff_lt_succ`).
-{lit}`a ≤ b` if and only if `a < b++`.
+{lit}`a ≤ b` if and only if {lit}`a < b++`.
 
 _Proof_.
 
