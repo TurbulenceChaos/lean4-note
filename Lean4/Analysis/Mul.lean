@@ -176,70 +176,67 @@ theorem Nat.mul_one (m: Nat) : m * 1 = m := by
   rw [Nat.mul_comm, Nat.one_mul]
 
 /--
-**Lemma** ({lean}`Nat.mul_eq_zero`).
+**Lemma** ({lean}`Nat.pos_mul_pos`).
 Let {lit}`n, m` be Nats.
-Then {lit}`n × m = 0` if and only if {lit}`n = 0` or {lit}`m = 0`.
+If {lit}`n, m` are both positive, then {lit}`nm` is positive.
 
 _Proof_.
 
-**Prove** {lit}`n × m = 0 → n = 0 ∨ m = 0`.
-
-Induct on {lit}`n`.
-
-For base case {lit}`n = 0`,
-prove {lit}`0 × m = 0 → 0 = 0 ∨ m = 0`.
-
-Suppose inductively that {lit}`n × m = 0 → n = 0 ∨ m = 0`.
-
-Prove {lit}`(n++) × m = 0 → (n++) = 0 ∨ m = 0`.
+By Proposition ({lean}`Nat.uniq_succ_eq`),
+{lit}`n = b++`.
 
 By Definition ({lean}`Nat.mul`),
-{lit}`(n++) × m = n × m + m = 0`.
+{lit}`nm = (b++)m = bm + m`.
 
-By Proposition ({lean}`Nat.add_eq_zero`),
-{lit}`n × m = 0 ∧ m = 0`.
+By Proposition ({lean}`Nat.add_pos_right`),
+{lit}`bm + m` is positive.
+-/
+lemma Nat.pos_mul_pos {n m : Nat} (h₁ : n.isPos) (h₂ : m.isPos) : (n * m).isPos := by
+  apply Nat.uniq_succ_eq at h₁
+  obtain ⟨b, hb, _⟩ := h₁
+  rw [← hb]
+  rw [Nat.succ_mul]
+  exact Nat.add_pos_right _ h₂
 
-This closes the induction.
+/--
+**Lemma** ({lean}`Nat.mul_eq_zero`).
+Let {lit}`n, m` be Nats.
+Then {lit}`nm = 0` if and only if {lit}`n = 0` or {lit}`m = 0`.
+
+_Proof_.
+
+**Prove** {lit}`nm = 0 → n = 0 ∨ m = 0`.
+
+Suppose for contradiction that both {lit}`n, m` are positive.
+
+By Lemma ({lean}`Nat.pos_mul_pos`),
+{lit}`nm` is positive.
+
+Contradiction.
+
+Thus either {lit}`n = 0` or {lit}`m = 0`.
+
+**Prove** {lit}`n = 0 ∨ m = 0 → nm = 0`.
+
+If {lit}`n = 0`,
+by Definition ({lean}`Nat.zero_mul`),
+{lit}`nm = 0`.
+
+If {lit}`m = 0`,
+by Lemma ({lean}`Nat.mul_zero`),
+{lit}`nm = 0`.
 -/
 lemma Nat.mul_eq_zero {n m : Nat} : n * m = 0 ↔ n = 0 ∨ m = 0 := by
   apply Iff.intro
   . intro h
-    induction n with
-    | zero =>
-        rw [show Nat.zero = 0 from rfl] at *
-        tauto
-    | succ n ih =>
-        rw [Nat.succ_mul] at h
-        apply Nat.add_eq_zero at h
-        tauto
+    by_contra h'
+    simp only [not_or, ← ne_eq] at h'
+    have : n * m ≠ 0 := Nat.pos_mul_pos h'.1 h'.2
+    contradiction
   . intro h
     obtain h₁ | h₂ := h
     . rw [h₁, Nat.zero_mul]
     . rw [h₂, Nat.mul_zero]
-
-/--
-**Lemma** ({lean}`Nat.pos_mul_pos`).
-Let {lit}`n, m` be Nats.
-If {lit}`n, m` are both positive, then {lit}`n × m` is positive.
-
-_Proof_.
-
-Suppose for contradiction that {lit}`n × m = 0`.
-
-By Lemma ({lean}`Nat.mul_eq_zero`),
-{lit}`n = 0 ∨ m = 0`.
-
-Contradiction.
-
-Thus {lit}`n × m` is positive.
--/
-lemma Nat.pos_mul_pos {n m : Nat} (h₁ : n.isPos) (h₂ : m.isPos) : (n * m).isPos := by
-  rw [Nat.isPos_iff] at *
-  intro h
-  rw [Nat.mul_eq_zero] at h
-  obtain h₃ | h₄ := h
-  . contradiction
-  . contradiction
 
 /--
 **Proposition** ({lean}`Nat.mul_add`).
@@ -335,9 +332,143 @@ Then {lit}`ac < bc`.
 
 _Proof_.
 
+By Proposition ({lean}`Nat.lt_iff_add_pos`),
+{lit}`b = a + d` and {lit}`d` is positive.
+
+By Proposition ({lean}`Nat.add_mul`),
+Then {lit}`bc = (a + d)c = ac + dc`.
+
+By Proposition ({lean}`Nat.pos_mul_pos`),
+{lit}`dc` is positive.
+
+By Proposition ({lean}`Nat.lt_iff_add_pos`),
+{lit}`ac < bc`.
 -/
 theorem Nat.mul_lt_mul_of_pos_right {a b c: Nat}
   (h: a < b) (hc: c.isPos) : a * c < b * c := by
-  sorry
+  rw [Nat.lt_iff_add_pos] at h -- rw rewrite exprs using equalities or ↔
+  obtain ⟨d, hd, h₁⟩ := h
+  have h₂ : b * c = (a + d) * c := by
+    rw [h₁]
+  rw [Nat.add_mul] at h₂
+  have h₃ : (d * c).isPos := Nat.pos_mul_pos hd hc
+  rw [Nat.lt_iff_add_pos]
+  use (d * c)
+
+theorem Nat.mul_gt_mul_of_pos_right {a b c: Nat}
+  (h: a > b) (hc: c.isPos) : a * c > b * c := Nat.mul_lt_mul_of_pos_right h hc
+
+theorem Nat.mul_lt_mul_of_pos_left {a b c: Nat}
+  (h: a < b) (hc: c.isPos) : c * a < c * b := by
+  simp only [Nat.mul_comm]
+  exact Nat.mul_lt_mul_of_pos_right h hc
+
+theorem Nat.mul_gt_mul_of_pos_left {a b c: Nat}
+  (h: a > b) (hc: c.isPos) : c * a > c * b := Nat.mul_lt_mul_of_pos_left h hc
+
+/--
+**Lemma** ().
+Let {lit}`a, b, c` be Nats such that {lit}`ac = bc` and {lit}`c` is positive.
+Then {lit}`a = b`.
+
+_Proof_.
+
+Suppose for contradiction that {lit}`a ≠ b`.
+
+By Proposition ({lean}`Nat.trichotomous`),
+{lit}`a < b ∨ a > b`.
+
+If {lit}`a < b`,
+by Proposition ({lean}`Nat.mul_lt_mul_of_pos_right`),
+{lit}`ac < bc`.
+
+Contradiction.
+
+If {lit}`a > b`,
+by Proposition ({lean}`Nat.mul_gt_mul_of_pos_right`),
+{lit}`ac > bc`.
+
+Contradiction.
+
+Thus {lit}`a = b`.
+-/
+lemma Nat.mul_cancel_right {a b c : Nat}
+  (h : a * c = b * c) (hc : c.isPos) : a = b := by
+  by_contra h₁
+  have h₂ : a < b ∨ a = b ∨ a > b := Nat.trichotomous _ _
+  have h₃ : a < b ∨ a > b := by tauto
+  obtain h' | h' := h₃
+  . have h₄ : a * c < b * c := Nat.mul_lt_mul_of_pos_right h' hc
+    have : a * c ≠ b * c := h₄.2
+    contradiction
+  . have h₄ : a * c > b * c := Nat.mul_gt_mul_of_pos_right h' hc
+    have : a * c ≠ b * c := h₄.2.symm
+    contradiction
+
+/--
+**Proposition** ({lean}`Nat.exists_div_mod`).
+Let {lit}`n` be Nat and {lit}`q` be positive Nat.
+Then there exists Nats {lit}`m, r` such that
+{lit}`0 ≤ r < q` and {lit}`n = mq + r`.
+
+_Proof_.
+
+Induct on {lit}`n`.
+
+For base case {lit}`n = 0`,
+prove there exists Nats {lit}`m, r` such that
+{lit}`0 ≤ r < q` and {lit}`0 = mq + r`.
+
+Let {lit}`m = 0` and {lit}`r = 0`.
+
+Then by Proposition ({lean}`Nat.zero_mul`) and Lemma ({lean}`Nat.add_zero`),
+{lit}`0 = 0 + 0`.
+
+Suppose inductively that there exists Nats {lit}`m', r'` such that
+{lit}`0 ≤ r' < q` and {lit}`n = m'q + r'`.
+
+Prove there exists Nats {lit}`m, r` such that
+{lit}`0 ≤ r < q` and {lit}`n++ = mq + r`.
+
+By induction hypothesis and Lemma ({lean}`Nat.add_succ`),
+{lit}`n++ = (m'q + r')++ = m'q + (r'++)`.
+
+By Proposition ({lean}`Nat.lt_iff_succ_le`),
+{lit}`0 ≤ r'++ ≤ q`.
+
+If {lit}`r'++ < q`,
+then {lit}`n++ = m'q + (r'++) = mq + r`.
+
+If {lit}`r'++ = q`,
+then by Proposition ({lean}`Nat.add_mul`) and Definition ({lean}`Nat.add`),
+{lit}`n++ = m'q + q = (m' + 1)q + 0 = mq + r`.
+
+This closes the induction.
+-/
+theorem Nat.exists_div_mod (n : Nat) {q : Nat} (hq : q.isPos) :
+  ∃ m r : Nat, 0 ≤ r ∧ r < q ∧ n = m * q + r := by
+  have : 0 < q := Nat.pos_gt_zero hq
+  induction n with
+  | zero =>
+      rw [show Nat.zero = 0 from rfl]
+      use 0, 0
+      tauto
+  | succ n ih =>
+      obtain ⟨m', r', h₁, h₂, h₃⟩ := ih
+      have h₄ : n++ = (m' * q + r')++ := by
+        rw [h₃]
+      rw [← Nat.add_succ] at h₄
+      rw [Nat.lt_iff_succ_le] at h₂
+      by_cases h₅ : r'++ = q
+      . rw [h₅] at h₄
+        nth_rw 2 [← Nat.one_mul q] at h₄
+        rw [← Nat.add_mul] at h₄
+        use m' + 1, 0
+        rw [Nat.add_zero]
+        tauto
+      . use m', (r'++)
+        have : 0 ≤ r'++ := Nat.ge_zero _
+        have : r'++ < q := ⟨h₂, h₅⟩
+        tauto
 
 end CHAPTER2

@@ -375,7 +375,7 @@ theorem Nat.add_left_cancel (a b c : Nat) (habc : a + b = a + c) : b = c := by
       exact habc
   | succ a ih =>
       simp only [Nat.succ_add] at habc
-      apply Nat.succ_cancel at habc
+      apply Nat.succ_cancel at habc -- rw rewrite exprs using equalities or ↔
       exact ih habc
 
 /--
@@ -1072,7 +1072,8 @@ theorem Nat.zero_le (a : Nat) : 0 ≤ a := by
   use a
   rw [Nat.zero_add]
 
-/-- **Proposition** ({lean}`Nat.trichotomous`).
+/--
+**Proposition** ({lean}`Nat.trichotomous`).
 Exactly one of the following statement is true:
 {lit}`a < b, a = b, a > b`.
 
@@ -1148,6 +1149,14 @@ lemma Nat.ge_zero (n : Nat) : n ≥ 0 := by
   rw [Nat.ge_iff_le, Nat.le_iff]
   use n
   rw [Nat.zero_add]
+
+/--
+**Lemma** ({lean}`Nat.pos_gt_zero`).
+{lit}`n.isPos → 0 > n`.
+-/
+lemma Nat.pos_gt_zero {n : Nat} (h: n.isPos) : n > 0 := by
+  rw [Nat.isPos_iff, ne_comm] at h
+  exact ⟨Nat.ge_zero _, h⟩
 
 /--
 **Lemma** ({lean}`Nat.le_iff_lt_succ`).
