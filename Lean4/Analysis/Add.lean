@@ -8,7 +8,7 @@ namespace CHAPTER2
 **Definition** ({lean}`Nat.add`).
 Let {lit}`n, m` be Nats.
 Define {lit}`0 + m := m` and {lit}`(n++) + m := (n + m)++`,
-where {lit}`a₀ = m`, {lit}`an = n + m` and {lit}`an++ = fn(an) = (an)++`.
+where {lit}`a₀ = m`, {lit}`aₙ = n + m` and {lit}`aₙ₊₊ = fₙ(aₙ) = (aₙ)++`.
 -/
 def Nat.add (n m : Nat) : Nat := Nat.recurse (fun _ sum => sum++) m n
 

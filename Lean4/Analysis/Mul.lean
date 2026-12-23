@@ -8,7 +8,7 @@ namespace CHAPTER2
 **Definition** ({lean}`Nat.mul`).
 Let {lit}`n, m` be Nats.
 Define {lit}`0 × m := 0` and {lit}`(n++) × m := (n × m) + m`,
-where {lit}`a₀ = 0`, {lit}`an = n × m` and {lit}`an++ = fn(an) = an + m`.
+where {lit}`a₀ = 0`, {lit}`aₙ = n × m` and {lit}`aₙ₊₊ = fₙ(aₙ) = aₙ + m`.
 -/
 def Nat.mul (n m : Nat) : Nat := Nat.recurse (fun _ prod => prod + m) 0 n
 
@@ -42,18 +42,18 @@ theorem Nat.one_mul (m : Nat) : 1 * m = m := by
 
 /--
 **Proposition** ({lean}`Nat.two_mul`).
-{lit}`2 × m = 0 + m + m`.
+{lit}`2 × m = m + m`.
 
 _Proof_.
 
 By Definition ({lean}`Nat.num`),
 {lit}`2 = 1++`.
 
-By Definition ({lean}`Nat.mul`) and Proposition ({lean}`Nat.one_mul'`),
-{lit}`(1++) × m = 1 × m + m = 0 + m + m`.
+By Definition ({lean}`Nat.mul`) and Proposition ({lean}`Nat.one_mul`),
+{lit}`(1++) × m = 1 × m + m = m + m`.
 -/
-theorem Nat.two_mul (m : Nat) : 2 * m = 0 + m + m := by
-  rw [← Nat.one_succ, Nat.succ_mul, Nat.one_mul']
+theorem Nat.two_mul (m : Nat) : 2 * m = m + m := by
+  rw [← Nat.one_succ, Nat.succ_mul, Nat.one_mul', Nat.zero_add]
 
 /--
 **Lemma** ({lean}`Nat.mul_zero`).
@@ -470,5 +470,65 @@ theorem Nat.exists_div_mod (n : Nat) {q : Nat} (hq : q.isPos) :
         have : 0 ≤ r'++ := Nat.ge_zero _
         have : r'++ < q := ⟨h₂, h₅⟩
         tauto
+
+/--
+**Definition** ({lean}`Nat.pow`).
+Let {lit}`n, m` be Nats.
+Define {lit}`m⁰ := 1` and {lit}`mⁿ⁺⁺ := mⁿ × m`,
+where {lit}`a₀ = 1`, {lit}`aₙ = mⁿ` and {lit}`aₙ₊₊ = fₙ(aₙ) = aₙ × m`.
+-/
+def Nat.pow (m n : Nat) : Nat := Nat.recurse (fun _ pow => pow * m) 1 n
+
+instance Nat.instPow : HomogeneousPow Nat where
+  pow := Nat.pow
+
+theorem Nat.pow_zero (m : Nat) : m ^ 0 = 1 :=
+  Nat.recurse_zero (fun _ pow => pow * m) _
+
+theorem Nat.zero_pow_zero : (0 : Nat) ^ 0 = 1 :=
+  Nat.pow_zero _
+
+theorem Nat.pow_succ (m n : Nat) : m ^ (n++) = m ^ n * m :=
+  Nat.recurse_succ (fun _ pow => pow * m) _ _
+
+/--
+**Proposition** ({lean}`Nat.pow_one`).
+{lit}`m ^ 1 = m`.
+
+_Proof_.
+
+By Proposition ({lean}`Nat.zero_succ`),
+{lit}`1 = 0++`.
+
+By Definition ({lean}`Nat.pow`) and Proposition ({lean}`Nat.one_mul`),
+{lit}`m ^ (0++) = m ^ 0 × m = 1 × m = m`.
+-/
+theorem Nat.pow_one (m : Nat) : m ^ 1 = m := by
+  rw [← Nat.zero_succ, Nat.pow_succ, Nat.pow_zero, Nat.one_mul]
+
+/--
+**Proposition** ({lean}`Nat.sq_add_eq`).
+Let {lit}`a, b` be Nats.
+Then {lit}`(a + b) ^ 2 = a ^ 2 + 2ab + b ^ 2`.
+
+_Proof_.
+
+By Proposition ({lean}`Nat.one_succ`),
+{lit}`2 = 1++`.
+
+By Definition ({lean}`Nat.pow`) and Proposition ({lean}`Nat.pow_one`),
+{lit}`(a + b) ^ (1++) = (a + b) ^ 1 × (a + b) = (a + b) × (a + b)`.
+
+By Proposition ({lean}`Nat.add_mul`) and Proposition ({lean}`Nat.mul_add`),
+{lit}`(a + b) × (a + b) = a(a + b) + b(a + b) = aa + ab + ba + bb`.
+
+By Proposition ({lean}`Nat.add_comm`),
+{lit}`aa + ab + ba + bb = aa + ab + ab + bb`.
+-/
+theorem Nat.sq_add_eq (a b: Nat) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by
+  rw [Nat.mul_assoc, Nat.two_mul]
+  simp only [← Nat.one_succ, Nat.pow_succ, Nat.pow_one]
+  simp only [Nat.add_mul, Nat.mul_add]
+  rw [Nat.mul_comm b, Nat.add_assoc, ← Nat.add_assoc (a * b), Nat.add_assoc (a * a)]
 
 end CHAPTER2
