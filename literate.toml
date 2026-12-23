@@ -6,7 +6,8 @@ order = [
     "Lean4.Analysis",
         "Lean4.Analysis.Peano",
         "Lean4.Analysis.Add",
-        "Lean4.Analysis.Mul" 
+        "Lean4.Analysis.Mul",
+        "Lean4.Analysis.ST"
 ]
 
 [modules."Lean4.Programming"]
@@ -23,3 +24,6 @@ title = "2.2 Addition"
 
 [modules."Lean4.Analysis.Mul"]
 title = "2.3 Multiplication"
+
+[modules."Lean4.Analysis.ST"]
+title = "2.4 Set Theory"
