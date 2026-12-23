@@ -593,8 +593,7 @@ lemma Nat.le_iff_lt_or_eq (n m : Nat) : n ≤ m ↔ n < m ∨ n = m := by
     obtain ⟨n', hn'⟩ := h
     by_cases h' : n' = 0
     . rw [h', Nat.add_zero, eq_comm] at hn'
-      right
-      exact hn'
+      tauto -- right; exact hn'
     . rw [← ne_eq] at h'
       have h₁ : n ≠ m := by
         by_contra h₂
@@ -603,10 +602,7 @@ lemma Nat.le_iff_lt_or_eq (n m : Nat) : n ≤ m ↔ n < m ∨ n = m := by
         apply Nat.add_left_cancel at hn'
         rw [eq_comm] at hn'
         contradiction
-      left
-      apply And.intro
-      . use n'
-      . exact h₁
+      tauto
   . intro h
     obtain ⟨⟨n', hn'⟩, h₂⟩ | h₃ := h
     . use n'
@@ -1108,23 +1104,12 @@ Prove at least one of {lit}`a++ < b, a++ = b, a++ > b` is true.
 If {lit}`a < b`, then by Proposition ({lean}`Nat.lt_iff_succ_le`),
 {lit}`a++ ≤ b`.
 
-If {lit}`a = b`, then by Proposition ({lean}`Nat.succ_eq_add_one`),
-{lit}`a++ = a + 1 = b + 1`.
+If {lit}`a = b`, then by Proposition ({lean}`Nat.succ_gt_self`),
+{lit}`a++ > a = b`.
 
-By Definition ({lean}`Nat.instLE`),
-{lit}`a++ ≥ b`.
-
-If {lit}`a > b`, then by Proposition ({lean}`Nat.lt_iff_add_pos`),
-{lit}`a = b + d` for positive Nat {lit}`d`.
-
-By Proposition ({lean}`Nat.succ_eq_add_one`),
-{lit}`a++ = a + 1 = b + d + 1`.
-
-By Proposition ({lean}`Nat.add_pos_left`),
-{lit}`d + 1` is positive.
-
-By Proposition ({lean}`Nat.lt_iff_add_pos`),
-{lit}`a++ > b`.
+If {lit}`a > b`,
+then by Proposition ({lean}`Nat.succ_gt_self`) and Proposition ({lean}`Nat.not_lt_of_gt`),
+{lit}`a++ > a > b`.
 
 **Prove** no more than one of {lit}`a < b, a = b, a > b` is true.
 
@@ -1148,90 +1133,260 @@ theorem Nat.trichotomous (a b : Nat) : a < b ∨ a = b ∨ a > b := by
   | zero =>
       rw [show Nat.zero = 0 from rfl]
       have h : 0 ≤ b := Nat.zero_le _
+      rw [Nat.le_iff_lt_or_eq] at h
       tauto
-  | succ =>
-      sorry
+  | succ a ih =>
+      obtain h₁ | h₂ | h₃ := ih
+      . rw [Nat.lt_iff_succ_le, Nat.le_iff_lt_or_eq] at h₁
+        tauto
+      . have h : a++ > b := by
+          rw [h₂]
+          exact Nat.succ_gt_self _
+        tauto
+      . have h : a++ > b := Nat.lt_of_le_of_lt h₃.1 (Nat.succ_gt_self _)
+        tauto
 
-theorem Nat.trichotomous' (a b : Nat) : a < b ∨ a = b ∨ a > b := by
-  -- rw [gt_iff_lt]
-  -- simp only [Nat.lt_iff]
-  revert a
-  apply Nat.induction
-  . have h : 0 ≤ b := by
-      rw [Nat.le_iff]
-      use b
-      rw [Nat.zero_add]
-    rw [Nat.le_iff_lt_or_eq] at h
-    tauto
-  . intro a ih
-    obtain h₁ | h₂ | h₃ := ih
-    . rw [Nat.lt_iff_succ_le] at h₁
-      rw [Nat.le_iff_lt_or_eq] at h₁
-      tauto
-    . have h : a++ > b := by
-        rw [h₂]
-        exact Nat.succ_gt_self _
-      tauto
-    . have h : a++ > b := Nat.le_of_le_of_lt h₃.1 (Nat.succ_gt_self _)
-      tauto
+/--
+**Lemma** ({lean}`Nat.ge_zero`).
+{lit}`n ≥ 0`.
+-/
+lemma Nat.ge_zero (n : Nat) : n ≥ 0 := by
+  rw [Nat.ge_iff_le, Nat.le_iff]
+  use n
+  rw [Nat.zero_add]
 
-lemma Nat.lt_iff_le_succ (a b : Nat) : a < b++ ↔ a ≤ b := by
+/--
+**Lemma** ({lean}`Nat.le_iff_lt_succ`).
+{lit}`a ≤ b` if and only if `a < b++`.
+
+_Proof_.
+
+**Prove** {lit}`a ≤ b → a < b++ `.
+
+By Proposition ({lean}`Nat.succ_gt_self`),
+{lit}`b < b++`.
+
+By Proposition ({lean}`Nat.lt_of_le_of_lt`),
+{lit}`a < b++`.
+
+**Prove** {lit}`a < b++ → a ≤ b`.
+
+By Proposition ({lean}`Nat.lt_iff_succ_le`),
+{lit}`a++ ≤ b++`.
+
+By Proposition ({lean}`Nat.add_ge_add_right`),
+{lit}`a ≤ b`.
+
+Thus {lit}`a ≤ b ↔ a < b++`.
+-/
+lemma Nat.le_iff_lt_succ (a b : Nat) : a ≤ b ↔ a < b++ := by
   apply Iff.intro
   . intro h
-    rw [Nat.lt_iff_add_pos] at h
-    obtain ⟨d, hd, h'⟩ := h
-    have h' : ∃! c, c++ = d := Nat.uniq_succ_eq _ hd
-    obtain ⟨c, hc, _⟩ := h'
-    rw [← hc] at h'
-    rw [Nat.add_succ] at h'
-    have hb : b = a + c := Nat.succ_cancel h'
-    rw [Nat.le_iff]
-    use c
+    have h' : b < b++ := Nat.succ_gt_self _
+    exact Nat.lt_of_le_of_lt h h'
   . intro h
-    exact Nat.le_of_le_of_lt h (Nat.succ_gt_self _)
+    rw [Nat.lt_iff_succ_le] at h
+    simp only [Nat.succ_eq_add_one] at h
+    rw [← Nat.ge_iff_le, ← Nat.add_ge_add_right, Nat.ge_iff_le] at h
+    exact h
 
-/-- Proposition 2.2.14 (Strong principle of induction) -/
+/--
+**Proposition** ({lean}`Nat.strong_induction`).
+Let {lit}`m₀` be Nat and {lit}`P(m)` be a property pertaining to Nat {lit}`m`.
+Suppose for each {lit}`m ≥ m₀`, {lit}`(∀ m₀ ≤ m' < m, P(m')) → P(m)`.
+Then {lit}`P(m)` is true for all {lit}`m ≥ m₀`.
+
+_Proof_.
+
+Let {lit}`Q(n)` be a property that {lit}`P(m)` is true for all {lit}`m₀ ≤ m < n`.
+
+Induct on {lit}`n`.
+
+For base case {lit}`n = 0`,
+prove {lit}`Q(0)` such that {lit}`P(m)` is true for all {lit}`m₀ ≤ m < 0`.
+
+By Lemma ({lean}`Nat.ge_zero`),
+{lit}`m ≥ 0`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`m < 0 → m ≤ 0 ∧ m ≠ 0`.
+
+By Proposition ({lean}`Nat.ge_antisymm`),
+{lit}`m ≤ 0 ∧ m ≥ 0 → m = 0`.
+
+Contradiction.
+
+Suppose inductively that {lit}`Q(n)` such that
+{lit}`P(m)` is true for all {lit}`m₀ ≤ m < n`.
+
+Prove {lit}`Q(n++)` such that
+{lit}`P(m)` is true for all {lit}`m₀ ≤ m < n++`.
+
+By Lemma ({lean}`Nat.le_iff_lt_succ`),
+{lit}`m ≤ n`.
+
+When {lit}`m₀ ≤ m < n`,
+by induction hypothesis,
+{lit}`P(m)` is true for all {lit}`m₀ ≤ m < n`.
+
+When {lit}`m = n`,
+by implication and induction hypothesis,
+{lit}`P(n)` is true.
+
+This closes the induction.
+
+For any {lit}`m₀ ≤ m`,
+by Proposition ({lean}`Nat.succ_gt_self`),
+let {lit}`n = m++ > m`.
+
+Then {lit}`Q(n)` is true such that {lit}`P(m)` is true for all {lit}`m₀ ≤ m < m++`.
+-/
 theorem Nat.strong_induction {m₀:Nat} {P: Nat → Prop}
-  (hind: ∀ m, m ≥ m₀ → (∀ m', m₀ ≤ m' ∧ m' < m → P m') → P m) :
-    ∀ m, m ≥ m₀ → P m := by
-  let Q (n : Nat) : Prop := ∀ m, m₀ ≤ m ∧ m < n → P m
-  have hQ : ∀ n, Q n := by
-    apply Nat.induction
-    . intro m ⟨h₁, h₂⟩
-      have : m ≠ 0 := h₂.2
-      have : m = 0 := Nat.ge_antisymm (Nat.zero_le _) h₂.1
-      contradiction
-    . intro n ih m hm
-      have h₁ : m ≤ n := (Nat.lt_iff_le_succ _ _).mp hm.2
-      have h₂ : n ≥ m₀ := Nat.ge_trans h₁ hm.1
-      have h₃ : P n := hind n h₂ ih
-      by_cases hmn : m = n
-      . subst m
-        exact h₃
-      . have hmn' : m < n := ⟨h₁, hmn⟩
-        apply ih
-        exact ⟨hm.1, hmn'⟩
-  intro m hm
-  apply hind m hm
-  exact hQ m
+  (hind: ∀ m, m ≥ m₀ → (∀ m', (m₀ ≤ m' ∧ m' < m) → P m') → P m) :
+  -- Q m := (∀ m', (m₀ ≤ m' ∧ m' < m) → P m')
+    ∀ m, m ≥ m₀ → P m := by -- Q m already include m₀ ≤ m'
+    let Q (n : Nat) : Prop := ∀ m, (m₀ ≤ m ∧ m < n) → P m
+    have hQ : ∀ n, Q n := by
+      intro n
+      induction n with
+      | zero =>
+          rw [show Nat.zero = 0 from rfl]
+          intro m hm
+          have h : m ≥ 0 := Nat.ge_zero _
+          have : m = 0 := Nat.ge_antisymm h hm.2.1
+          have : m ≠ 0 := hm.2.2
+          contradiction
+      | succ n ih =>
+          intro m hm
+          have h : m ≤ n := (Nat.le_iff_lt_succ _ _).mpr hm.2
+          by_cases h' : m = n
+          . subst m
+            exact hind n hm.1 ih
+          . apply ih
+            apply And.intro
+            . exact hm.1
+            . exact ⟨h, h'⟩
+    intro m hm
+    apply hQ (m++)
+    apply And.intro
+    . exact hm
+    . exact Nat.succ_gt_self _
 
-/-- Exercise 2.2.6 (backwards induction) -/
+/--
+**Exercise** ({lean}`Nat.backwards_induction`).
+Let {lit}`n` be Nat and {lit}`P(m)` be a property such that
+whenever {lit}`P(m++)` is true, {lit}`P(m)` is true.
+Suppose that {lit}`P(n)` is true.
+Prove that {lit}`P(m)` is true for all {lit}`m ≤ n`.
+
+_Proof_.
+
+Induct on {lit}`n`.
+
+For base case {lit}`n = 0`,
+prove {lit}`P(0) → P(m)` is true for all {lit}`m ≤ 0`.
+
+Suppose {lit}`P(0)` is true.
+
+By Lemma ({lean}`Nat.ge_zero`),
+{lit}`m ≥ 0`.
+
+By Proposition ({lean}`Nat.ge_antisymm`),
+{lit}`m ≤ 0 ∧ m ≥ 0 → m = 0`.
+
+{lit}`P(0)` is true.
+
+Suppose inductively that {lit}`P(n) → P(m)` is true for all {lit}`m ≤ n`.
+
+Prove {lit}`P(n++) → P(m)` is true for all {lit}`m ≤ n++`.
+
+When {lit}`m ≤ n`,
+by induction hypothesis, {lit}`P(m)` is true for all {lit}`m ≤ n`.
+
+When {lit}`m = n++`,
+{lit}`P(n++)` is true.
+
+Thus {lit}`P(m)` is true for all {lit}`m ≤ n++`.
+
+This closes the induction.
+-/
 theorem Nat.backwards_induction {n : Nat} {P : Nat → Prop}
   (hind : ∀ m, P (m++) → P m) (hn : P n) :
   ∀ m, m ≤ n → P m := by
-  revert n
-  apply Nat.induction
-  . intro h m hm
-    have h₁ : m = 0 := Nat.ge_antisymm (Nat.zero_le _) hm
-    subst m
-    exact h
-  . intro n ih h m hm
-    sorry
+  intro m hm
+  induction n with
+  | zero =>
+      rw [show Nat.zero = 0 from rfl] at *
+      have h : m ≥ 0 := Nat.ge_zero _
+      have h' : m = 0 := Nat.ge_antisymm h hm
+      rw [h']
+      exact hn
+  | succ n ih =>
+      by_cases h : m = (n++)
+      . rw [h]
+        exact hn
+      . have h₁ : m < n++ := ⟨hm, h⟩
+        have h₂ : m ≤ n := (Nat.le_iff_lt_succ _ _).mpr h₁
+        have h₃ : P n := hind n hn
+        apply ih h₃
+        exact h₂
 
-/-- Exercise 2.2.7 (induction from a starting point) -/
+/--
+**Exercise** ({lean}`Nat.induction_from`).
+Let {lit}`n` be Nat and {lit}`P(m)` be a property such that
+whenever {lit}`P(m)` is true, {lit}`P(m++)` is true.
+Prove that if {lit}`P(n)` is true,
+then {lit}`P(m)` is true for all {lit}`m ≥ n`.
+
+_Proof_.
+
+Let {lit}`Q(a) := P(n + a)`.
+
+Prove {lit}`Q(a)` is true for all {lit}`a ≥ 0`.
+
+Induct on {lit}`a`.
+
+Suppose inductively that {lit}`Q(a)` is true such that {lit}`P(n + a)` is true.
+
+Prove {lit}`Q(a++)` is true such that {lit}`P(n + (a++))` is true.
+
+By Lemma ({lean}`Nat.add_succ`),
+{lit}`n + (a++) = (n + a)++`.
+
+By induction hypothesis,
+{lit}`P(n + a) → P((n + a)++)`.
+
+This closes the induction.
+
+Prove {lit}`m ≥ n → P(m)`.
+
+By Definition ({lean}`Nat.instLE`),
+{lit}`m = n + a`.
+
+{lit}`Q(a) = P(n + a)` is true.
+-/
 theorem Nat.induction_from {n : Nat} {P : Nat → Prop}
-  (hind : ∀ m, P m → P (m++)) :
-  P n → ∀ m, m ≥ n → P m := by
-  sorry
+  (hind : ∀ m, P m → P (m++)) : -- Q m := P m
+  P n → ∀ m, m ≥ n → P m := by  -- Q a := P (n + a)
+  intro h
+  let Q (a : Nat) : Prop := P (n + a)
+  have hQ : ∀ a, Q a := by
+    intro a
+    induction a with
+    | zero =>
+        rw [show Nat.zero = 0 from rfl]
+        change P (n + 0)
+        rw [Nat.add_zero]
+        exact h
+    | succ a ih =>
+        change P (n + (a++))
+        rw [Nat.add_succ]
+        apply hind (n + a)
+        exact ih
+  intro m hm
+  rw [Nat.ge_iff_le, Nat.le_iff] at hm
+  obtain ⟨a, ha⟩ := hm
+  rw [ha]
+  apply hQ
 
 end CHAPTER2
