@@ -10,7 +10,7 @@ import Lean4.Analysis.ST
 Analysis of real numbers, series, functions, and geometry.
 
 **Definition** (Lean).
-[Lean formalization](http://127.0.0.1:3000/.lake/build/literate-html/Lean4/Programming/).
+[Lean formalization](https://turbulencechaos.github.io/lean4-note/Lean4/Programming/).
 
 # References
 - [Analysis](https://github.com/teorth/analysis)

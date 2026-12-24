@@ -2,7 +2,13 @@ import Mathlib.Tactic
 
 namespace CHAPTER3
 
-/-! # Set Theory -/
+/-!
+# Set Theory
+
+- Which collections of objects are sets?
+- Which sets are equal to other sets?
+- How to define operations on sets, i.e. ∪ and ∩
+-/
 
 universe u v
 
@@ -22,29 +28,35 @@ class SetTheory where
 variable [SetTheory]
 
 /--
-**Definition** ({lean}`SetTheory.objects_mem_Sets`).
-Define a Set {lit}`A` to be any unordered collection of objects.
+**Definition** ({lean}`SetTheory.objects_mem_sets`).
+Define a set {lit}`A` to be any unordered collection of objects.
 -/
-instance SetTheory.objects_mem_Sets : Membership SetTheory.Object SetTheory.Set where
+instance SetTheory.objects_mem_sets :
+  Membership SetTheory.Object SetTheory.Set where
   mem X x := SetTheory.mem x X
 
-example (X : SetTheory.Set) (x : SetTheory.Object) : x ∈ X ↔ SetTheory.mem x X := by rfl
+example (X : SetTheory.Set) (x : SetTheory.Object) :
+  x ∈ X ↔ SetTheory.mem x X := by rfl
 
 /--
 **Axiom** ({lean}`SetTheory.sets_are_objects`).
 If {lit}`A` is a Set, then {lit}`A` is also an object.
 -/
-instance SetTheory.sets_are_objects : Coe SetTheory.Set SetTheory.Object where
+instance SetTheory.sets_are_objects :
+  Coe SetTheory.Set SetTheory.Object where
   coe X := SetTheory.set_to_object X
 
-example (X : SetTheory.Set) : (X : SetTheory.Object) = SetTheory.set_to_object X := rfl
+example (X : SetTheory.Set) :
+  (X : SetTheory.Object) = SetTheory.set_to_object X := by rfl
 
-theorem SetTheory.set.coe_eq {X Y : SetTheory.Set} (h : (X : SetTheory.Object) = (Y : SetTheory.Object)) : X = Y :=
+theorem SetTheory.Set.coe_eq {X Y : SetTheory.Set}
+  (h : (X : SetTheory.Object) = (Y : SetTheory.Object)) : X = Y :=
   SetTheory.set_to_object.inj' h
 
-theorem SetTheory.Set.coe_eq_iff {X Y : SetTheory.Set} : (X : SetTheory.Object) = (Y : SetTheory.Object) ↔ X = Y := by
+theorem SetTheory.Set.coe_eq_iff {X Y : SetTheory.Set} :
+  (X : SetTheory.Object) = (Y : SetTheory.Object) ↔ X = Y := by
   apply Iff.intro
-  . exact SetTheory.set.coe_eq
+  . exact SetTheory.Set.coe_eq
   . intro h
     rw [h]
 
@@ -61,7 +73,7 @@ instance SetTheory.Set.instEmpty : EmptyCollection Set where
 example : ∅ = SetTheory.emptyset := rfl
 
 /--
-**Axiom** ({lean}`SetTheory.Set.instEmpty`).
+**Axiom** ({lean}`SetTheory.Set.not_mem_empty`).
 There exists an empty {lit}`∅` which contains no elements.
 -/
 theorem SetTheory.Set.not_mem_empty : ∀ x, x ∉ (∅ : SetTheory.Set) :=
