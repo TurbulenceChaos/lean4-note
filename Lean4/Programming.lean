@@ -1,4 +1,3 @@
-module
 import Mathlib.Tactic
 
 /-!
@@ -7,7 +6,6 @@ import Mathlib.Tactic
 References:
 - [Functional Programming in Lean](https://lean-lang.org/functional_programming_in_lean/)
 - [Theorem Proving in Lean](https://lean-lang.org/theorem_proving_in_lean4/)
-- [Mathematics in Lean](https://leanprover-community.github.io/mathematics_in_lean/)
 - [Lean4 Reference](https://lean-lang.org/doc/reference/latest/)
 -/
 
