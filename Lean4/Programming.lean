@@ -243,22 +243,22 @@ example (a b c d e : Nat)
 /-!
 ## Tactics
 
-- {lit}`apply`  : apply an expr with zero or more argus and create new goals for remaining argus
-- {lit}`exact`  : variant of {lit}`apply` which signals that expr should fill the goal exactly
-- {lit}`rw`     : rewrite goal
-- {lit}`simp`   : rewrite goal by applying given identities repeatedly or simplify using known theorem
+- {tactic}`apply`  : apply an expr with zero or more argus and create new goals for remaining argus
+- {tactic}`exact`  : variant of {tactic}`apply` which signals that expr should fill the goal exactly
+- {tactic}`rw`     : rewrite goal
+- {tactic}`simp`   : rewrite goal by applying given identities repeatedly or simplify using known theorem
  - {lit}`@[simp] theorem ...` declares theorem to have {lit}`[simp]` attribute
-- {lit}`intro`  : introduce hypothesis for →, ↔, ∧, ∨
-- {lit}`revert` : inverse of {lit}`intro`
-- {lit}`show`   : declare type of goal to be solved or rewrite goal to something definitionally equivalent
-- {lit}`constructor` : apply unique constructor for conjunction for ∧, ↔
-- {lit}`obtain ⟨x, hx⟩ := h` extracts a witness {lit}`x` and a proof {lit}`hx : P x` from {lit}`h : ∃ x, P x`.
+- {tactic}`intro`  : introduce hypothesis for →, ↔, ∧, ∨
+- {tactic}`revert` : inverse of {tactic}`intro`
+- {tactic}`show`   : declare type of goal to be solved or rewrite goal to something definitionally equivalent
+- {tactic}`constructor` : apply unique constructor for conjunction for ∧, ↔
+- {tactic}`obtain` : {lit}`obtain ⟨x, hx⟩ := h` extracts a witness {lit}`x` and a proof {lit}`hx : P x` from {lit}`h : ∃ x, P x`.
 - {lit}`use` : construct witness
-- {lit}`funext` : two funcs are equal if they map equal inputs to equal outputs.
+- {tactic}`funext` : two funcs are equal if they map equal inputs to equal outputs.
 
 Tactics for inductive types:
-- {lit}`cases`  : decomposes elem according to each possible constructor
-- {lit}`injection` : inductive type constructors are injective and have disjoint ranges
+- {tactic}`cases`  : decomposes elem according to each possible constructor
+- {tactic}`injection` : inductive type constructors are injective and have disjoint ranges
 -/
 
 variable (p q : Prop)

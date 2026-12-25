@@ -229,8 +229,7 @@ by Lemma ({lean}`Nat.mul_zero`),
 lemma Nat.mul_eq_zero {n m : Nat} : n * m = 0 ↔ n = 0 ∨ m = 0 := by
   apply Iff.intro
   . intro h
-    by_contra h'
-    simp only [not_or, ← ne_eq] at h'
+    by_contra! h'
     have : n * m ≠ 0 := Nat.pos_mul_pos h'.1 h'.2
     contradiction
   . intro h
@@ -394,7 +393,7 @@ Thus {lit}`a = b`.
 -/
 lemma Nat.mul_cancel_right {a b c : Nat}
   (h : a * c = b * c) (hc : c.isPos) : a = b := by
-  by_contra h₁
+  by_contra! h₁
   have h₂ : a < b ∨ a = b ∨ a > b := Nat.trichotomous _ _
   have h₃ : a < b ∨ a > b := by tauto
   obtain h' | h' := h₃

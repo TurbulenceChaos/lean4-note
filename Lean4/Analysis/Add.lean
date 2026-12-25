@@ -447,12 +447,10 @@ Thus {lit}`a = 0` and {lit}`b = 0`.
 -/
 theorem Nat.add_eq_zero (a b : Nat) (hab : a + b = 0) : a = 0 ∧ b = 0 := by
   apply And.intro
-  . by_contra h
-    rw [← ne_eq] at h
+  . by_contra! h
     have : (a + b).isPos := Nat.add_pos_left _ h
     contradiction
-  . by_contra h
-    rw [← ne_eq] at h
+  . by_contra! h
     have : (a + b).isPos := Nat.add_pos_right _ h
     contradiction
 
