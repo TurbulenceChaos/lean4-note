@@ -141,13 +141,15 @@ prove {lit}`A = ∅ → ∀ x, x ∉ A`.
 By Axiom ({lean}`SetTheory.Set.eq_empty_iff_forall_notMem`),
 {lit}`A = ∅ → ∀ x, x ∉ A`.
 -/
-theorem SetTheory.Set.nonempty_of_inhabited {X : SetTheory.Set} {x : Object} (h : x ∈ X) : X ≠ ∅ := by
+theorem SetTheory.Set.nonempty_of_inhabited {X : SetTheory.Set} {x : Object}
+  (h : x ∈ X) : X ≠ ∅ := by
   contrapose h
   rw [SetTheory.Set.eq_empty_iff_forall_notMem] at h
   exact h x
 
 /-- {lit}`{x}` notation for a single element set. -/
-instance SetTheory.Set.instSingleton : Singleton SetTheory.Object SetTheory.Set where
+instance SetTheory.Set.instSingleton :
+  Singleton SetTheory.Object SetTheory.Set where
   singleton := SetTheory.singleton
 
 example (x : SetTheory.Object) : {x} = SetTheory.singleton x := rfl
@@ -372,5 +374,372 @@ theorem SetTheory.Set.pair_eq_pair {a b c d : SetTheory.Object} (h : ({a, b} : S
   have h₄ := h d
   simp at *
   tauto
+
+abbrev SetTheory.Set.empty : Set := ∅
+abbrev SetTheory.Set.singleton_empty : Set := {(empty : Object)}
+abbrev SetTheory.Set.pair_empty : Set := {(empty : Object), (singleton_empty: Object)}
+
+/--
+**Proposition** ({lean}`SetTheory.Set.emptyset_neq_singleton`).
+Sets {lit}`∅, {∅}, {∅, {∅}}` are all distinct.
+
+_Proof_.
+
+**Prove** {lit}`∅ ≠ {∅}`.
+
+By Axiom ({lean}`SetTheory.Set.mem_singleton`),
+{lit}`∅ ∈ {∅}`.
+
+By Proposition ({lean}`SetTheory.Set.nonempty_of_inhabited`),
+{lit}`∅ ≠ {∅}`.
+
+**Prove** {lit}`∅ ≠ {∅, {∅}}`.
+
+By Axiom ({lean}`SetTheory.Set.mem_pair`),
+{lit}`∅ ∈ {∅, {∅}}`.
+
+By Proposition ({lean}`SetTheory.Set.nonempty_of_inhabited`),
+{lit}`∅ ≠ {∅, {∅}}`.
+
+**Prove** {lit}`{∅} ≠ {∅, {∅}}`.
+
+Suppose for contradiction that {lit}`{∅} = {∅, {∅}}`.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+{lit}`x ∈ {∅} ↔ x ∈ {∅, {∅}}`.
+
+By Axiom ({lean}`SetTheory.Set.mem_pair`),
+{lit}`{∅} ∈ {∅, {∅}}`.
+
+Then {lit}`{∅} ∈ {∅}`.
+
+By Axiom ({lean}`SetTheory.Set.mem_singleton`),
+{lit}`{∅} = ∅`.
+
+Contradiction.
+
+Thus {lit}`{∅} ≠ {∅, {∅}}`.
+-/
+theorem SetTheory.Set.emptyset_neq_singleton : empty ≠ singleton_empty := by
+  have h : (empty : Object) ∈ singleton_empty := by
+    rw [SetTheory.Set.mem_singleton]
+  rw [ne_comm]
+  exact SetTheory.Set.nonempty_of_inhabited h
+
+theorem SetTheory.Set.emptyset_neq_pair : empty ≠ pair_empty := by
+  have h : (empty : Object) ∈ pair_empty := by
+    simp [SetTheory.Set.mem_pair]
+  rw [ne_comm]
+  exact SetTheory.Set.nonempty_of_inhabited h
+
+theorem SetTheory.Set.singleton_empty_neq_pair : singleton_empty ≠ pair_empty := by
+  by_contra h
+  rw [← SetTheory.Set.ext_iff] at h
+  have h₁ : (singleton_empty : Object) ∈ pair_empty := by
+    simp [SetTheory.Set.mem_pair]
+  rw [← h] at h₁
+  rw [SetTheory.Set.mem_singleton] at h₁
+  apply SetTheory.Set.coe_eq at h₁
+  have h₂ : singleton_empty ≠ empty := SetTheory.Set.emptyset_neq_singleton.symm
+  contradiction
+
+/--
+**Proposisiton** ({lean}`SetTheory.Set.union_congr_left`).
+Let {lit}`A, B, A', B'` be sets such that {lit}`A = A'` and {lit}`B = B'`.
+Then {lit}`A ∪ B = A' ∪ B` and {lit}`A ∪ B = A ∪ B'`.
+
+_Proof_.
+
+**Prove** {lit}`A ∪ B = A' ∪ B`.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+prove {lit}`x ∈ A ∪ B ↔ x ∈ A' ∪ B`.
+
+By Axiom ({lean}`SetTheory.Set.mem_union`),
+prove {lit}`(x ∈ A ∨ x ∈ B) ↔ (x ∈ A' ∨ x ∈ B)`
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+{lit}`x ∈ A ↔ x ∈ A'`.
+-/
+theorem SetTheory.Set.union_congr_left (A A' B : SetTheory.Set) (h : A = A') :
+  A ∪ B = A' ∪ B := by
+  rw [← SetTheory.Set.ext_iff]
+  simp only [SetTheory.Set.mem_union]
+  rw [← SetTheory.Set.ext_iff] at h
+  simp [h]
+
+theorem SetTheory.Set.union_congr_right (A B B' : SetTheory.Set) (h : B = B') :
+  A ∪ B = A ∪ B' := by
+  rw [← SetTheory.Set.ext_iff]
+  simp only [SetTheory.Set.mem_union]
+  rw [← SetTheory.Set.ext_iff] at h
+  simp [h]
+
+/--
+**Lemma** ({lean}`SetTheory.Set.singleton_union_singleton`).
+Let {lit}`a, b` be objects.
+Then {lit}`{a, b} = {a} ∪ {b}`.
+
+_Proof_.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+prove {lit}`x ∈ {a, b} ↔ x ∈ {a} ∪ {b}`.
+
+By Axiom ({lean}`SetTheory.Set.mem_pair`),
+Axiom ({lean}`SetTheory.Set.mem_union`),
+Axiom ({lean}`SetTheory.Set.mem_singleton`),
+prove {lit}`(x = a ∨ x = b) ↔ (x = a or x = b)`.
+-/
+theorem SetTheory.Set.singleton_union_singleton (a b : SetTheory.Object) :
+  ({a} : SetTheory.Set) ∪ ({b} : SetTheory.Set) = {a, b} := by
+  rw [← SetTheory.Set.ext_iff]
+  intro x
+  simp only [SetTheory.Set.mem_pair, SetTheory.Set.mem_union, SetTheory.Set.mem_singleton]
+
+/--
+**Lemma** ({lean}`SetTheory.Set.union_comm`).
+Let {lit}`A, B, C` be sets.
+Then {lit}`A ∪ B = B ∪ A`.
+
+_Proof_.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+prove {lit}`x ∈ A ∪ B ↔ x ∈ B ∪ A`.
+
+By Axiom ({lean}`SetTheory.Set.mem_union`),
+prove {lit}`x ∈ A ∨ x ∈ B ↔ x ∈ B ∨ x ∈ A`.
+-/
+theorem SetTheory.Set.union_comm (A B : Set) : A ∪ B = B ∪ A := by
+  rw [← SetTheory.Set.ext_iff]
+  simp only [SetTheory.Set.mem_union]
+  tauto
+
+/--
+**Lemma** ({lean}`SetTheory.Set.union_assoc`).
+{lit}`(A ∪ B) ∪ C = A ∪ (B ∪ C)`.
+
+_Proof_.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+prove {lit}`x ∈ (A ∪ B) ∪ C ↔ x ∈ A ∪ (B ∪ C)`.
+
+By Axiom ({lean}`SetTheory.Set.mem_union`),
+prove {lit}`(x ∈ A ∨ x ∈ B) ∨ x ∈ C ↔ x ∈ A ∨ (x ∈ B ∨ x ∈ C)`.
+-/
+theorem SetTheory.Set.union_assoc (A B C : Set) : (A ∪ B) ∪ C = A ∪ (B ∪ C) := by
+  rw [← SetTheory.Set.ext_iff]
+  simp only [SetTheory.Set.mem_union]
+  tauto
+
+/--
+**Lemma** ({lean}`SetTheory.Set.union_self`).
+{lit}`A ∪ A = A ∪ ∅ = ∅ ∪ A = A.`
+
+_Proof_.
+
+**Prove** {lit}`A ∪ A = A`.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`) and Axiom ({lean}`SetTheory.Set.mem_union`),
+prove {lit}`(x ∈ A ∨ x ∈ A) ↔ x ∈ A`.
+
+**Prove** {lit}`A ∪ ∅ = A`.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`) and Axiom ({lean}`SetTheory.Set.mem_union`),
+prove {lit}`(x ∈ A ∨ x ∈ ∅) ↔ x ∈ A`.
+
+**Prove** {lit}`∅ ∪ A = A`.
+
+By Lemma ({lean}`SetTheory.Set.union_comm`),
+{lit}`∅ ∪ A = A ∪ ∅`.
+-/
+theorem SetTheory.Set.union_self (A : Set) : A ∪ A = A := by
+  rw [← SetTheory.Set.ext_iff]
+  simp only [SetTheory.Set.mem_union]
+  tauto
+
+theorem SetTheory.Set.union_empty (A:Set) : A ∪ ∅ = A := by
+  rw [← SetTheory.Set.ext_iff]
+  simp only [SetTheory.Set.mem_union]
+  have : ∀ x, x ∉ ∅ := SetTheory.Set.not_mem_empty
+  tauto
+
+theorem SetTheory.Set.empty_union (A:Set) : ∅ ∪ A = A := by
+  rw [SetTheory.Set.union_comm]
+  exact SetTheory.Set.union_empty _
+
+theorem SetTheory.Set.triple_eq (a b c : Object) :
+  {a, b, c} = ({a} : Set) ∪ {b, c} := by rfl
+
+/--
+**Example** ({lean}`SetTheory.Set.pair_union_pair`).
+Let {lit}`a, b, c` be objects.
+Then {lit}`{a, b} ∪ {b, c} = {a, b, c}`.
+
+_Proof_.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+Axiom ({lean}`SetTheory.Set.mem_union`),
+Axiom ({lean}`SetTheory.Set.mem_pair`),
+and Axiom ({lean}`SetTheory.Set.mem_triple`),
+prove {lit}`((x = a ∨ x = b) ∨ (x = b ∨ x = c)) ↔ (x = a ∨ x = b ∨ x = c)`.
+-/
+theorem SetTheory.Set.pair_union_pair (a b c:Object) :
+  ({a, b} : Set) ∪ {b, c} = {a, b, c} := by
+  rw [← SetTheory.Set.ext_iff]
+  simp only [mem_union, mem_pair, mem_triple]
+  tauto
+
+/--
+**Definition** ({lean}`SetTheory.Set.instSubset`).
+Let {lit}`A, B` be sets.
+Then {lit}`A ⊆ B` if and only if {lit}`x ∈ A → x ∈ B`.
+{lit}`A ⊂ B` if {lit}`A ⊆ B` and {lit}`A ≠ B`.
+-/
+instance SetTheory.Set.instSubset : HasSubset Set where
+  Subset X Y := ∀ x, x ∈ X → x ∈ Y
+
+theorem SetTheory.Set.subset_def (X Y : Set) : X ⊆ Y ↔ ∀ x, x ∈ X → x ∈ Y := by rfl
+
+instance SetTheory.Set.instSSubset : HasSSubset Set where
+  SSubset X Y := X ⊆ Y ∧ X ≠ Y
+
+theorem SetTheory.Set.ssubset_def (X Y : Set) : X ⊂ Y ↔ (X ⊆ Y ∧ X ≠ Y) := by rfl
+
+/--
+**Proposition** ({lean}`SetTheory.Set.subset_congr_left`).
+Let {lit}`A, B, A'` be sets such that {lit}`A = A'` and {lit}`A ⊆ B`.
+Then {lit}`A' ⊆ B`.
+
+_Proof_.
+
+By Definition ({lean}`SetTheory.Set.instSubset`),
+{lit}`x ∈ A → x ∈ B`.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+{lit}`x ∈ A' → x ∈ B`.
+
+By Definition ({lean}`SetTheory.Set.instSubset`),
+{lit}`A' ⊆ B`.
+-/
+theorem SetTheory.Set.subset_congr_left {A A' B:Set}
+  (hAA' : A = A') (hAB: A ⊆ B) : A' ⊆ B := by
+  rw [SetTheory.Set.subset_def] at hAB
+  rw [← SetTheory.Set.ext_iff] at hAA'
+  simp only [hAA'] at hAB
+  rw [← SetTheory.Set.subset_def] at hAB
+  exact hAB
+
+/--
+**Proposition** ({lean}`SetTheory.Set.subset_self`).
+{lit}`A ⊆ A`.
+
+_Proof_.
+
+By Definition ({lean}`SetTheory.Set.instSubset`),
+prove {lit}`x ∈ A → x ∈ A`.
+-/
+theorem SetTheory.Set.subset_self (A:Set) : A ⊆ A := by
+  rw [SetTheory.Set.subset_def]
+  tauto
+
+/--
+**Proposition** ({lean}`SetTheory.Set.subset_self`).
+{lit}`A ⊆ A`.
+
+_Proof_.
+
+By Definition ({lean}`SetTheory.Set.empty_subset`),
+prove {lit}`x ∈ ∅ → x ∈ A`.
+
+By contrapose,
+prove {lit}`x ∉ A → x ∉ ∅`.
+
+By Axiom ({lean}`SetTheory.Set.not_mem_empty`),
+{lit}`x ∉ ∅`.
+-/
+theorem SetTheory.Set.empty_subset (A:Set) : ∅ ⊆ A := by
+  rw [SetTheory.Set.subset_def]
+  intro x h
+  contrapose h
+  exact SetTheory.Set.not_mem_empty _
+
+/--
+**Proposition** ({lean}`SetTheory.Set.subset_trans`).
+Let {lit}`A, B, C` be sets.
+If {lit}`A ⊆ B` and {lit}`B ⊆ C`,
+then {lit}`A ⊆ C`.
+
+_Proof_.
+
+By Definition ({lean}`SetTheory.Set.instSubset`),
+{lit}`x ∈ A → x ∈ B` and
+{lit}`x ∈ B → x ∈ C`,
+prove {lit}`x ∈ A → x ∈ C`.
+-/
+theorem SetTheory.Set.subset_trans {A B C : Set}
+  (hAB : A ⊆ B) (hBC : B ⊆ C) : A ⊆ C := by
+  rw [SetTheory.Set.subset_def] at *
+  tauto
+
+/--
+**Proposition** ({lean}`SetTheory.Set.subset_antisymm`).
+Let {lit}`A, B, C` be sets.
+If {lit}`A ⊆ B` and {lit}`B ⊆ A`,
+then {lit}`A = B`.
+
+_Proof_.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+prove {lit}`x ∈ A ↔ x ∈ B`.
+
+By Definition ({lean}`SetTheory.Set.instSubset`),
+{lit}`x ∈ A → x ∈ B` and
+{lit}`x ∈ B → x ∈ A`.
+-/
+theorem SetTheory.Set.subset_antisymm
+  (A B : Set) (hAB : A ⊆ B) (hBA : B ⊆ A) : A = B := by
+  rw [← SetTheory.Set.ext_iff]
+  rw [SetTheory.Set.subset_def] at *
+  tauto
+
+/--
+**Proposition** ({lean}`SetTheory.Set.ssubset_trans`).
+Let {lit}`A, B, C` be sets.
+If {lit}`A ⊂ B` and {lit}`B ⊂ C` then {lit}`A ⊂ C`.
+
+_Proof_.
+
+By Definition ({lean}`SetTheory.Set.instSSubset`),
+{lit}`A ⊆ B ∧ A ≠ B` and
+{lit}`B ⊆ C ∧ B ≠ C`,
+prove {lit}`A ⊆ C ∧ A ≠ C`.
+
+By Proposition ({lean}`SetTheory.Set.subset_trans`),
+{lit}`A ⊆ C`.
+
+Suppose for contradiction that {lit}`A = C`.
+
+By Proposition ({lean}`SetTheory.Set.subset_congr_left`) and
+Proposition ({lean}`SetTheory.Set.subset_antisymm`),
+{lit}`C ⊆ B ∧ B ⊆ C → B = C`.
+
+Contradiction.
+
+Thus {lit}`A ≠ C`.
+
+By Definition ({lean}`SetTheory.Set.instSSubset`),
+{lit}`A ⊂ C`.
+-/
+theorem SetTheory.Set.ssubset_trans
+  (A B C : Set) (hAB : A ⊂ B) (hBC : B ⊂ C) : A ⊂ C := by
+  rw [SetTheory.Set.ssubset_def] at *
+  obtain ⟨h₁, h₂⟩ := hAB
+  obtain ⟨h₃, h₄⟩ := hBC
+  apply And.intro
+  . exact SetTheory.Set.subset_trans h₁ h₃
+  . by_contra h
+    apply SetTheory.Set.subset_congr_left h at h₁
+    apply SetTheory.Set.subset_antisymm _ _ h₃ at h₁
+    contradiction
 
 end CHAPTER3
