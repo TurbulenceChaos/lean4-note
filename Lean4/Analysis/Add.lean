@@ -85,7 +85,6 @@ By Definition ({lean}`Nat.num`),
 
 Thus {lit}`2 + 3 = 5`.
 -/
-
 example : (2 : Nat) + 3 = 5 := by
   rw [Nat.two_add]
   rw [show 3++ = 4 from rfl]

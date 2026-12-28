@@ -873,4 +873,26 @@ theorem SetTheory.Set.mem_inter (x : Object) (X Y : Set) :
     apply (SetTheory.Set.specification_axiom' _ ⟨x, hx⟩).mpr
     exact hy
 
+/--
+**Definition** ({lean}`SetTheory.Set.instSDiff`).
+Let {lit}`S₁, S₂` be sets.
+Define {lit}`A \ B := {x ∈ A : x ∉ B}` such that
+{lit}`x ∈ (A \ B) ↔ (x ∈ X ∧ x ∉ B)`.
+-/
+instance SetTheory.Set.instSDiff : SDiff Set where
+  sdiff X Y := X.specify (fun x => x.val ∉ Y)
+
+example (X Y : SetTheory.Set) : X \ Y = X.specify (fun x => x.val ∉ Y) := by rfl
+
+theorem SetTheory.Set.mem_sdiff (x : Object) (X Y : Set) :
+  x ∈ (X \ Y) ↔ (x ∈ X ∧ x ∉ Y) := by
+  apply Iff.intro
+  . intro h
+    have h₁ : x ∈ X := SetTheory.Set.specification_axiom h
+    have h₂ : x ∉ Y := (SetTheory.Set.specification_axiom' _ ⟨x, h₁⟩).mp h
+    tauto
+  . intro ⟨hx, hy⟩
+    apply (SetTheory.Set.specification_axiom' _ ⟨x, hx⟩).mpr
+    exact hy
+
 end CHAPTER3
