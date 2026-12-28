@@ -895,4 +895,84 @@ theorem SetTheory.Set.mem_sdiff (x : Object) (X Y : Set) :
     apply (SetTheory.Set.specification_axiom' _ ⟨x, hx⟩).mpr
     exact hy
 
+/--
+**Proposition** ({lean}`SetTheory.Set.inter_comm`).
+Let {lit}`A, B, C, X` be sets such that
+{lit}`A ⊆ X ∧ B ⊆ X ∧ C ⊆ X`.
+Then {lit}`A ∩ B = B ∩ A`.
+
+_Proof_.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+prove {lit}`x ∈ (A ∩ B) ↔ x ∈ (B ∩ A)`.
+
+By Definition ({lean}`SetTheory.Set.instIntersection`),
+prove {lit}`(x ∈ A ∧ x ∈ B) ↔ (x ∈ B ∧ x ∈ A)`.
+-/
+theorem SetTheory.Set.inter_comm (A B : Set) : A ∩ B = B ∩ A := by
+  rw [← SetTheory.Set.ext_iff]
+  simp only [SetTheory.Set.mem_inter]
+  tauto
+
+/--
+**Proposition** ({lean}`SetTheory.Set.subset_union`).
+{lit}`A ∪ X = X`.
+
+_Proof_.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+prove {lit}`x ∈ (A ∪ X) ↔ x ∈ X`.
+
+By Axiom ({lean}`SetTheory.Set.mem_union`),
+prove {lit}`(x ∈ A ∨ x ∈ X) ↔ x ∈ X`.
+
+By Definition ({lean}`SetTheory.Set.instSubset`),
+{lit}`x ∈ A → x ∈ X`.
+-/
+theorem SetTheory.Set.subset_union {A X : Set} (hAX : A ⊆ X) :
+  A ∪ X = X := by
+  rw [← SetTheory.Set.ext_iff]
+  simp only [SetTheory.Set.mem_union]
+  rw [SetTheory.Set.subset_def] at hAX
+  tauto
+
+theorem SetTheory.Set.union_subset {A X : Set} (hAX: A ⊆ X) :
+  X ∪ A = X := by
+  rw [← SetTheory.Set.union_comm]
+  exact SetTheory.Set.subset_union hAX
+
+/--
+**Proposition** ({lean}`SetTheory.Set.inter_self`).
+{lit}`A ∩ A = A`.
+
+_Proof_.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+prove {lit}`x ∈ (A ∩ A) ↔ x ∈ A`.
+
+By Definition ({lean}`SetTheory.Set.instIntersection`),
+prove {lit}`(x ∈ A ∧ x ∈ A) ↔ x ∈ A`.
+-/
+theorem SetTheory.Set.inter_self (A : Set) : A ∩ A = A := by
+  rw [← SetTheory.Set.ext_iff]
+  simp only [SetTheory.Set.mem_inter]
+  tauto
+
+/--
+**Proposition** ().
+{lit}`(A ∩ B) ∩ C = A ∩ (B ∩ C)`.
+
+_Proof_.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+prove {lit}`x ∈ (A ∩ B) ∩ C ↔ x ∈ A ∩ (B ∩ C)`.
+
+By Definition ({lean}`SetTheory.Set.instIntersection`),
+prove {lit}`(x ∈ A ∧ x ∈ B ∧ x ∈ C) ↔ (x ∈ A ∧ x ∈ B ∧ x ∈ C)`.
+-/
+theorem SetTheory.Set.inter_assoc (A B C : Set) : (A ∩ B) ∩ C = A ∩ (B ∩ C) := by
+  rw [← SetTheory.Set.ext_iff]
+  simp only [SetTheory.Set.mem_inter]
+  tauto
+
 end CHAPTER3
