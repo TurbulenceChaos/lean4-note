@@ -24,6 +24,9 @@ class SetTheory where
   singleton_axiom x y   : mem x (singleton y) ↔ x = y
   union_pair            : Set → Set → Set
   union_pair_axiom X Y x: mem x (union_pair X Y) ↔ (mem x X ∨ mem x Y)
+  specify A (P : (Subtype (fun x => mem x A)) → Prop) : Set
+  specification_axiom A (P : (Subtype (fun x => mem x A)) → Prop) :
+    (∀ x, mem x (specify A P) → mem x A) ∧ (∀ x, mem x.val (specify A P) ↔ P x)
 
 variable [SetTheory]
 
@@ -195,7 +198,8 @@ If {lit}`a, b` are objects,
 then there exists a pair set {lit}`{a, b}` such that
 {lit}`x ∈ {a, b} ↔ (x = a ∨ x = b)`.
 -/
-theorem SetTheory.Set.pair_eq (a b : SetTheory.Object) : ({a, b} : SetTheory.Set) = {a} ∪ {b} := by rfl
+theorem SetTheory.Set.pair_eq (a b : SetTheory.Object) :
+  ({a, b} : SetTheory.Set) = {a} ∪ {b} := by rfl
 
 theorem SetTheory.Set.mem_pair (x a b : SetTheory.Object) :
   x ∈ ({a, b} : SetTheory.Set) ↔ (x = a ∨ x = b) := by
@@ -375,7 +379,7 @@ theorem SetTheory.Set.pair_eq_pair {a b c d : SetTheory.Object} (h : ({a, b} : S
   simp at *
   tauto
 
-abbrev SetTheory.Set.empty : Set := ∅
+abbrev SetTheory.Set.empty : Set := ∅ -- abbrev for type alias and shorthand
 abbrev SetTheory.Set.singleton_empty : Set := {(empty : Object)}
 abbrev SetTheory.Set.pair_empty : Set := {(empty : Object), (singleton_empty: Object)}
 
@@ -741,5 +745,132 @@ theorem SetTheory.Set.ssubset_trans
     apply SetTheory.Set.subset_congr_left h at h₁
     apply SetTheory.Set.subset_antisymm _ _ h₃ at h₁
     contradiction
+
+abbrev SetTheory.Set.toSubtype (A : Set) :=
+  Subtype (fun x => x ∈ A) -- {x // mem x A}
+
+example (A : SetTheory.Set) (x : SetTheory.Object) (hx : x ∈ A) :
+  A.toSubtype := ⟨x, hx⟩
+
+/--
+Convert set to type:
+- {lit}`(x : A)` notation for {lit}`(x : A.toSubtype)`.
+- {lit}`A → Prop` notation for {lit}`A.toSubtype → Prop`.
+-/
+instance : CoeSort (SetTheory.Set) (Type v) where
+  coe A := A.toSubtype
+
+lemma SetTheory.Set.subtype_property (A : Set) (x : A) : x.val ∈ A := x.property
+
+lemma SetTheory.Set.subtype_coe (A : Set) (x : A) : x.val = x := by rfl
+
+lemma SetTheory.Set.coe_inj (A : Set) (x y : A) : x.val = y.val ↔ x = y := Subtype.coe_inj
+
+abbrev SetTheory.Set.specify (A : Set) (P : A → Prop) : Set := SetTheory.specify A P
+
+/--
+**Axiom** ({lean}`SetTheory.Set.specification_axiom`).
+Let {lit}`A` be a set and {lit}`P(x)` be a property pertaining to {lit}`x`.
+Then there exists a set {lit}`{x ∈ A : P(x)}` such that
+{lit}`y ∈ {x ∈ A : P(x)} ↔ y ∈ A ∧ P(y) is true`
+-/
+theorem SetTheory.Set.specification_axiom {A : Set} {P : A → Prop} {x : Object} (h : x ∈ A.specify P) :
+  x ∈ A :=
+  (SetTheory.specification_axiom A P).1 x h
+
+theorem SetTheory.Set.specification_axiom' {A : Set} (P : A → Prop) (x : A) :
+  x.val ∈ A.specify P ↔ P x :=
+  (SetTheory.specification_axiom A P).2 x
+
+theorem SetTheory.Set.specification_axiom'' {A : Set} (P : A → Prop) (x : Object) :
+  x ∈ A.specify P ↔ ∃ h : x ∈ A, P ⟨x, h⟩ := by
+  apply Iff.intro
+  . intro h
+    use SetTheory.Set.specification_axiom h
+    simp only [← SetTheory.Set.specification_axiom']
+    exact h
+  . intro h
+    obtain ⟨hx, hP⟩ := h
+    simp only [← SetTheory.Set.specification_axiom'] at hP
+    exact hP
+
+/--
+**Proposition** ({lean}`SetTheory.Set.specify_subset`).
+{lit}`{x ∈ A : P(x) is true} ⊆ A`.
+
+_Proof_.
+
+By Definition ({lean}`SetTheory.Set.instSubset`),
+prove {lit}`x ∈ {x ∈ A : P(x) is true} → x ∈ A`.
+
+By Axiom ({lean}`SetTheory.Set.specification_axiom`),
+{lit}`x ∈ {x ∈ A : P(x) is true} → x ∈ A`.
+-/
+theorem SetTheory.Set.specify_subset {A:Set} (P : A → Prop) : A.specify P ⊆ A := by
+  rw [SetTheory.Set.subset_def]
+  apply SetTheory.Set.specification_axiom
+
+/--
+**Proposition** ({lean}`SetTheory.Set.specify_subset`).
+If {lit}`A = A'`, then {lit}`{x ∈ A : P(x)} = {x ∈ A' : P(x)}`.
+
+_Proof_.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+prove {lit}`x ∈ {x ∈ A : P(x)} ↔ x ∈ {x ∈ A' : P(x)}`.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+{lit}`x ∈ A ↔ x ∈ A'`.
+
+**Prove** {lit}`x ∈ {x ∈ A : P(x)} → x ∈ {x ∈ A' : P(x)}`.
+
+By Axiom ({lean}`SetTheory.Set.specification_axiom`),
+{lit}`x ∈ A ∧ P(x) → x ∈ A' ∧ P(x) → x ∈ {x ∈ A' : P(x)}`.
+
+**Prove** {lit}`x ∈ {x ∈ A' : P(x)} → x ∈ {x ∈ A : P(x)}`.
+
+By Axiom ({lean}`SetTheory.Set.specification_axiom`),
+{lit}`x ∈ A' ∧ P(x) → x ∈ A ∧ P(x) → x ∈ {x ∈ A : P(x)}`.
+
+Thus {lit}`x ∈ {x ∈ A : P(x)} ↔ x ∈ {x ∈ A' : P(x)}`.
+-/
+theorem SetTheory.Set.specify_congr {A A' : Set} (hAA' : A = A') {P : A → Prop} {P' : A' → Prop}
+  (hPP': (x : Object) → (h : x ∈ A) → (h' : x ∈ A') → P ⟨x, h⟩ ↔ P' ⟨x, h'⟩) :
+  A.specify P = A'.specify P' := by
+  rw [← SetTheory.Set.ext_iff]
+  rw [← SetTheory.Set.ext_iff] at hAA'
+  simp only [← SetTheory.Set.specification_axiom'] at hPP'
+  intro x
+  apply Iff.intro
+  . intro h
+    have h₁ : x ∈ A := SetTheory.Set.specification_axiom h
+    have h₂ : x ∈ A' := (hAA' x).mp h₁
+    exact (hPP' x h₁ h₂).mp h
+  . intro h
+    have h₁ : x ∈ A' := SetTheory.Set.specification_axiom h
+    have h₂ : x ∈ A := (hAA' x).mpr h₁
+    exact (hPP' x h₂ h₁).mpr h
+
+/--
+**Definition** ({lean}`SetTheory.Set.instIntersection`).
+Let {lit}`S₁, S₂` be sets.
+Define {lit}`S₁ ∩ S₂ := {x ∈ S₁ : x ∈ S₂}` such that
+{lit}`x ∈ S₁ ∩ S₂ ↔ x ∈ S₁ ∧ x ∈ S₂`.
+-/
+instance SetTheory.Set.instIntersection : Inter Set where
+  inter X Y := X.specify (fun x => x.val ∈ Y)
+
+example (X Y : SetTheory.Set) : X ∩ Y = X.specify (fun x => x.val ∈ Y) := by rfl
+
+theorem SetTheory.Set.mem_inter (x : Object) (X Y : Set) :
+  x ∈ (X ∩ Y) ↔ (x ∈ X ∧ x ∈ Y) := by
+  apply Iff.intro
+  . intro h
+    have h₁ : x ∈ X := SetTheory.Set.specification_axiom h
+    have h₂ : x ∈ Y := (SetTheory.Set.specification_axiom' _ ⟨x, h₁⟩).mp h
+    tauto
+  . intro ⟨hx, hy⟩
+    apply (SetTheory.Set.specification_axiom' _ ⟨x, hx⟩).mpr
+    exact hy
 
 end CHAPTER3
