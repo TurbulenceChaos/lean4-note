@@ -911,7 +911,7 @@ prove {lit}`x ∈ (A ∪ X) ↔ x ∈ X`.
 By Axiom ({lean}`SetTheory.Set.mem_union`),
 prove {lit}`(x ∈ A ∨ x ∈ X) ↔ x ∈ X`.
 
-By Definition ({lean}`SetTheory.Set.instSubset`),
+By Definition ({lean}`SetTheory.Set.subset_def`),
 {lit}`x ∈ A → x ∈ X`.
 -/
 theorem SetTheory.Set.subset_union {A X : Set} (hAX : A ⊆ X) :
@@ -935,7 +935,7 @@ _Proof_.
 By Axiom ({lean}`SetTheory.Set.ext_iff`),
 prove {lit}`x ∈ (A ∩ A) ↔ x ∈ A`.
 
-By Definition ({lean}`SetTheory.Set.instIntersection`),
+By Definition ({lean}`SetTheory.Set.mem_inter`),
 prove {lit}`(x ∈ A ∧ x ∈ A) ↔ x ∈ A`.
 -/
 theorem SetTheory.Set.inter_self (A : Set) : A ∩ A = A := by
@@ -944,7 +944,7 @@ theorem SetTheory.Set.inter_self (A : Set) : A ∩ A = A := by
   tauto
 
 /--
-**Proposition** ().
+**Proposition** ({lean}`SetTheory.Set.inter_assoc`).
 {lit}`(A ∩ B) ∩ C = A ∩ (B ∩ C)`.
 
 _Proof_.
@@ -952,7 +952,7 @@ _Proof_.
 By Axiom ({lean}`SetTheory.Set.ext_iff`),
 prove {lit}`x ∈ (A ∩ B) ∩ C ↔ x ∈ A ∩ (B ∩ C)`.
 
-By Definition ({lean}`SetTheory.Set.instIntersection`),
+By Definition ({lean}`SetTheory.Set.mem_inter`),
 prove {lit}`(x ∈ A ∧ x ∈ B ∧ x ∈ C) ↔ (x ∈ A ∧ x ∈ B ∧ x ∈ C)`.
 -/
 theorem SetTheory.Set.inter_assoc (A B C : Set) : (A ∩ B) ∩ C = A ∩ (B ∩ C) := by
@@ -960,5 +960,125 @@ theorem SetTheory.Set.inter_assoc (A B C : Set) : (A ∩ B) ∩ C = A ∩ (B ∩
   simp only [SetTheory.Set.mem_inter]
   tauto
 
+/--
+**Proposition** ({lean}`SetTheory.Set.inter_union_distrib_left`).
+{lit}`A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C)`.
+
+_Proof_.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+prove {lit}`x ∈ A ∩ (B ∪ C) ↔ x ∈ (A ∩ B) ∪ (A ∩ C)`.
+
+By Definition ({lean}`SetTheory.Set.mem_inter`) and
+Axiom ({lean}`SetTheory.Set.mem_union`),
+prove {lit}`(x ∈ A ∧ (x ∈ B ∨ x ∈ C)) ↔ ((x ∈ A ∧ x ∈ B) ∨ (x ∈ A ∧ x ∈ C))`.
+-/
+theorem SetTheory.Set.inter_union_distrib_left (A B C : Set) :
+  A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C) := by
+  rw [← SetTheory.Set.ext_iff]
+  simp only [SetTheory.Set.mem_inter, SetTheory.Set.mem_union]
+  tauto
+
+/--
+**Proposition** ({lean}`SetTheory.Set.union_inter_distrib_left`).
+{lit}`A ∪ (B ∩ C) = (A ∪ B) ∩ (A ∪ C)`.
+
+_Proof_.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+prove {lit}`x ∈ A ∪ (B ∩ C) ↔ x ∈ (A ∪ B) ∩ (A ∪ C)`.
+
+By Definition ({lean}`SetTheory.Set.mem_inter`) and
+Axiom ({lean}`SetTheory.Set.mem_union`),
+prove {lit}`(x ∈ A ∨ (x ∈ B ∧ x ∈ C)) ↔ ((x ∈ A ∨ x ∈ B) ∧ (x ∈ A ∨ x ∈ C))`.
+-/
+theorem SetTheory.Set.union_inter_distrib_left (A B C:Set) :
+  A ∪ (B ∩ C) = (A ∪ B) ∩ (A ∪ C) := by
+  rw [← SetTheory.Set.ext_iff]
+  simp only [SetTheory.Set.mem_inter, SetTheory.Set.mem_union]
+  tauto
+
+/--
+**Proposition** ({lean}`SetTheory.Set.union_compl`).
+{lit}`A ∪ (X \ A) = X`.
+
+_Proof_.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+prove {lit}`x ∈ A ∪ (X \ A) ↔ x ∈ X`.
+
+By Definition ({lean}`SetTheory.Set.mem_sdiff`) and
+Axiom ({lean}`SetTheory.Set.mem_union`),
+prove {lit}`(x ∈ A ∨ (x ∈ X ∧ x ∉ A)) ↔ x ∈ X`.
+
+By Definition ({lean}`SetTheory.Set.subset_def`),
+{lit}`x ∈ A → x ∈ X`.
+-/
+theorem SetTheory.Set.union_compl {A X : Set} (hAX : A ⊆ X) : A ∪ (X \ A) = X := by
+  rw [← SetTheory.Set.ext_iff]
+  simp only [SetTheory.Set.mem_sdiff, SetTheory.Set.mem_union]
+  tauto
+
+/--
+**Proposition** ({lean}`SetTheory.Set.inter_compl`).
+{lit}`A ∩ (X \ A) = ∅`.
+
+_Proof_.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+prove {lit}`x ∈ A ∩ (X \ A) ↔ x ∈ ∅`.
+
+By Definition ({lean}`SetTheory.Set.mem_sdiff`) and
+Axiom ({lean}`SetTheory.Set.mem_inter`),
+prove {lit}`(x ∈ A ∧ (x ∈ X ∧ x ∉ A)) ↔ x ∈ ∅`.
+-/
+theorem SetTheory.Set.inter_compl {A X : Set} : A ∩ (X \ A) = ∅ := by
+  rw [← SetTheory.Set.ext_iff]
+  simp only [SetTheory.Set.mem_sdiff, SetTheory.Set.mem_inter]
+  intro x
+  apply Iff.intro
+  . intro ⟨h₁, h₂, h₃⟩
+    tauto
+  . intro h
+    have : x ∉ ∅ := SetTheory.Set.not_mem_empty _
+    tauto
+
+/--
+**Proposition** ({lean}`SetTheory.Set.compl_union`).
+{lit}`X \ (A ∪ B) = (X \ A) ∩ (X \ B)`.
+
+_Proof_.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+prove {lit}`x ∈ X \ (A ∪ B) ↔ x ∈ (X \ A) ∩ (X \ B)`.
+
+By Definition ({lean}`SetTheory.Set.mem_sdiff`),
+Definition ({lean}`SetTheory.Set.mem_inter`) and
+Axiom ({lean}`SetTheory.Set.mem_union`),
+prove {lit}`(x ∈ X ∧ (x ∉ A ∧ x ∉ B)) ↔ ((x ∈ X ∧ x ∉ A) ∧ (x ∈ X ∧ x ∉ B))`.
+-/
+theorem SetTheory.Set.compl_union {A B X : Set} : X \ (A ∪ B) = (X \ A) ∩ (X \ B) := by
+  rw [← SetTheory.Set.ext_iff]
+  simp only [SetTheory.Set.mem_sdiff, SetTheory.Set.mem_inter, SetTheory.Set.mem_union, not_or]
+  tauto
+
+/--
+**Proposition** ({lean}`SetTheory.Set.compl_inter`).
+{lit}`X \ (A ∩ B) = (X \ A) ∪ (X \ B)`.
+
+_Proof_.
+
+By Axiom ({lean}`SetTheory.Set.ext_iff`),
+prove {lit}`x ∈ X \ (A ∩ B) ↔ x ∈ (X \ A) ∪ (X \ B)`.
+
+By Definition ({lean}`SetTheory.Set.mem_sdiff`),
+Definition ({lean}`SetTheory.Set.mem_inter`) and
+Axiom ({lean}`SetTheory.Set.mem_union`),
+prove {lit}`(x ∈ X ∧ (x ∉ A ∨ x ∉ B)) ↔ ((x ∈ X ∧ x ∉ A) ∨ (x ∈ X ∧ x ∉ B))`.
+-/
+theorem SetTheory.Set.compl_inter {A B X:Set} : X \ (A ∩ B) = (X \ A) ∪ (X \ B) := by
+  rw [← SetTheory.Set.ext_iff]
+  simp only [SetTheory.Set.mem_sdiff, SetTheory.Set.mem_inter, SetTheory.Set.mem_union, not_and_or]
+  tauto
 
 end CHAPTER3
