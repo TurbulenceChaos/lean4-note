@@ -746,11 +746,10 @@ theorem SetTheory.Set.ssubset_trans
     apply SetTheory.Set.subset_antisymm _ _ h₃ at h₁
     contradiction
 
-abbrev SetTheory.Set.toSubtype (A : Set) :=
-  Subtype (fun x => x ∈ A) -- {x // mem x A}
+/-- Use {lit}`⟨x : Object, hx : x ∈ A⟩` to produce an element of type {lit}`A.toSubtype`. -/
+abbrev SetTheory.Set.toSubtype (A : Set) := Subtype (fun x => x ∈ A) -- {x // mem x A}
 
-example (A : SetTheory.Set) (x : SetTheory.Object) (hx : x ∈ A) :
-  A.toSubtype := ⟨x, hx⟩
+example (A : SetTheory.Set) (x : SetTheory.Object) (hx : x ∈ A) : A.toSubtype := ⟨x, hx⟩
 
 /--
 Convert set to type:
@@ -766,33 +765,34 @@ lemma SetTheory.Set.subtype_coe (A : Set) (x : A) : x.val = x := by rfl
 
 lemma SetTheory.Set.coe_inj (A : Set) (x y : A) : x.val = y.val ↔ x = y := Subtype.coe_inj
 
+/-- Define set {lit}`A.specify P`. -/
 abbrev SetTheory.Set.specify (A : Set) (P : A → Prop) : Set := SetTheory.specify A P
 
 /--
 **Axiom** ({lean}`SetTheory.Set.specification_axiom`).
 Let {lit}`A` be a set and {lit}`P(x)` be a property pertaining to {lit}`x`.
 Then there exists a set {lit}`{x ∈ A : P(x)}` such that
-{lit}`y ∈ {x ∈ A : P(x)} ↔ y ∈ A ∧ P(y) is true`
+{lit}`y ∈ {x ∈ A : P(x)} ↔ y ∈ A ∧ P(y) is true`.
 -/
-theorem SetTheory.Set.specification_axiom {A : Set} {P : A → Prop} {x : Object} (h : x ∈ A.specify P) :
-  x ∈ A :=
-  (SetTheory.specification_axiom A P).1 x h
+theorem SetTheory.Set.specification_axiom
+  {A : Set} {P : A → Prop} {x : Object} (h : x ∈ A.specify P) :
+  x ∈ A := (SetTheory.specification_axiom A P).1 x h
 
 theorem SetTheory.Set.specification_axiom' {A : Set} (P : A → Prop) (x : A) :
-  x.val ∈ A.specify P ↔ P x :=
-  (SetTheory.specification_axiom A P).2 x
+  x.val ∈ A.specify P ↔ P x := (SetTheory.specification_axiom A P).2 x
 
 theorem SetTheory.Set.specification_axiom'' {A : Set} (P : A → Prop) (x : Object) :
   x ∈ A.specify P ↔ ∃ h : x ∈ A, P ⟨x, h⟩ := by
   apply Iff.intro
-  . intro h
-    use SetTheory.Set.specification_axiom h
+  . intro h₁
+    have h₂ : x ∈ A := SetTheory.Set.specification_axiom h₁
+    use h₂
     simp only [← SetTheory.Set.specification_axiom']
-    exact h
-  . intro h
-    obtain ⟨hx, hP⟩ := h
-    simp only [← SetTheory.Set.specification_axiom'] at hP
-    exact hP
+    exact h₁
+  . intro h₁
+    obtain ⟨h₂, h₃⟩ := h₁
+    simp only [← SetTheory.Set.specification_axiom'] at h₃
+    exact h₃
 
 /--
 **Proposition** ({lean}`SetTheory.Set.specify_subset`).
@@ -806,7 +806,7 @@ prove {lit}`x ∈ {x ∈ A : P(x) is true} → x ∈ A`.
 By Axiom ({lean}`SetTheory.Set.specification_axiom`),
 {lit}`x ∈ {x ∈ A : P(x) is true} → x ∈ A`.
 -/
-theorem SetTheory.Set.specify_subset {A:Set} (P : A → Prop) : A.specify P ⊆ A := by
+theorem SetTheory.Set.specify_subset {A : Set} (P : A → Prop) : A.specify P ⊆ A := by
   rw [SetTheory.Set.subset_def]
   apply SetTheory.Set.specification_axiom
 
@@ -817,39 +817,27 @@ If {lit}`A = A'`, then {lit}`{x ∈ A : P(x)} = {x ∈ A' : P(x)}`.
 _Proof_.
 
 By Axiom ({lean}`SetTheory.Set.ext_iff`),
+{lit}`x ∈ A ↔ x ∈ A'`,
 prove {lit}`x ∈ {x ∈ A : P(x)} ↔ x ∈ {x ∈ A' : P(x)}`.
 
-By Axiom ({lean}`SetTheory.Set.ext_iff`),
-{lit}`x ∈ A ↔ x ∈ A'`.
-
-**Prove** {lit}`x ∈ {x ∈ A : P(x)} → x ∈ {x ∈ A' : P(x)}`.
-
-By Axiom ({lean}`SetTheory.Set.specification_axiom`),
-{lit}`x ∈ A ∧ P(x) → x ∈ A' ∧ P(x) → x ∈ {x ∈ A' : P(x)}`.
-
-**Prove** {lit}`x ∈ {x ∈ A' : P(x)} → x ∈ {x ∈ A : P(x)}`.
-
-By Axiom ({lean}`SetTheory.Set.specification_axiom`),
-{lit}`x ∈ A' ∧ P(x) → x ∈ A ∧ P(x) → x ∈ {x ∈ A : P(x)}`.
-
-Thus {lit}`x ∈ {x ∈ A : P(x)} ↔ x ∈ {x ∈ A' : P(x)}`.
+By Axiom ({lean}`SetTheory.Set.specification_axiom'`),
+prove {lit}`x ∈ A ∧ P(x) ↔ x ∈ A' ∧ P(x)`.
 -/
 theorem SetTheory.Set.specify_congr {A A' : Set} (hAA' : A = A') {P : A → Prop} {P' : A' → Prop}
   (hPP': (x : Object) → (h : x ∈ A) → (h' : x ∈ A') → P ⟨x, h⟩ ↔ P' ⟨x, h'⟩) :
   A.specify P = A'.specify P' := by
-  rw [← SetTheory.Set.ext_iff]
-  rw [← SetTheory.Set.ext_iff] at hAA'
+  rw [← SetTheory.Set.ext_iff] at *
   simp only [← SetTheory.Set.specification_axiom'] at hPP'
   intro x
   apply Iff.intro
-  . intro h
-    have h₁ : x ∈ A := SetTheory.Set.specification_axiom h
-    have h₂ : x ∈ A' := (hAA' x).mp h₁
-    exact (hPP' x h₁ h₂).mp h
-  . intro h
-    have h₁ : x ∈ A' := SetTheory.Set.specification_axiom h
-    have h₂ : x ∈ A := (hAA' x).mpr h₁
-    exact (hPP' x h₂ h₁).mpr h
+  . intro h₁
+    have h₂ : x ∈ A := SetTheory.Set.specification_axiom h₁
+    have h₃ : x ∈ A' := (hAA' x).mp h₂
+    exact (hPP' x h₂ h₃).mp h₁
+  . intro h₁
+    have h₂ : x ∈ A' := SetTheory.Set.specification_axiom h₁
+    have h₃ : x ∈ A := (hAA' x).mpr h₂
+    exact (hPP' x h₃ h₂).mpr h₁
 
 /--
 **Definition** ({lean}`SetTheory.Set.instIntersection`).
@@ -865,19 +853,17 @@ example (X Y : SetTheory.Set) : X ∩ Y = X.specify (fun x => x.val ∈ Y) := by
 theorem SetTheory.Set.mem_inter (x : Object) (X Y : Set) :
   x ∈ (X ∩ Y) ↔ (x ∈ X ∧ x ∈ Y) := by
   apply Iff.intro
-  . intro h
-    have h₁ : x ∈ X := SetTheory.Set.specification_axiom h
-    have h₂ : x ∈ Y := (SetTheory.Set.specification_axiom' _ ⟨x, h₁⟩).mp h
+  . intro h₁
+    have h₂ : x ∈ X := SetTheory.Set.specification_axiom h₁
+    have h₃ : x ∈ Y := (SetTheory.Set.specification_axiom' _ ⟨x, h₂⟩).mp h₁
     tauto
-  . intro ⟨hx, hy⟩
-    apply (SetTheory.Set.specification_axiom' _ ⟨x, hx⟩).mpr
-    exact hy
+  . intro ⟨h₁, h₂⟩
+    exact (SetTheory.Set.specification_axiom' _ ⟨x, h₁⟩).mpr h₂
 
 /--
 **Definition** ({lean}`SetTheory.Set.instSDiff`).
 Let {lit}`S₁, S₂` be sets.
-Define {lit}`A \ B := {x ∈ A : x ∉ B}` such that
-{lit}`x ∈ (A \ B) ↔ (x ∈ X ∧ x ∉ B)`.
+Define {lit}`A \ B := {x ∈ A : x ∉ B}`.
 -/
 instance SetTheory.Set.instSDiff : SDiff Set where
   sdiff X Y := X.specify (fun x => x.val ∉ Y)
@@ -887,13 +873,12 @@ example (X Y : SetTheory.Set) : X \ Y = X.specify (fun x => x.val ∉ Y) := by r
 theorem SetTheory.Set.mem_sdiff (x : Object) (X Y : Set) :
   x ∈ (X \ Y) ↔ (x ∈ X ∧ x ∉ Y) := by
   apply Iff.intro
-  . intro h
-    have h₁ : x ∈ X := SetTheory.Set.specification_axiom h
-    have h₂ : x ∉ Y := (SetTheory.Set.specification_axiom' _ ⟨x, h₁⟩).mp h
+  . intro h₁
+    have h₂ : x ∈ X := SetTheory.Set.specification_axiom h₁
+    have h₃ : x ∉ Y := (SetTheory.Set.specification_axiom' _ ⟨x, h₂⟩).mp h₁
     tauto
-  . intro ⟨hx, hy⟩
-    apply (SetTheory.Set.specification_axiom' _ ⟨x, hx⟩).mpr
-    exact hy
+  . intro ⟨h₁, h₂⟩
+    exact (SetTheory.Set.specification_axiom' _ ⟨x, h₁⟩).mpr h₂
 
 /--
 **Proposition** ({lean}`SetTheory.Set.inter_comm`).
@@ -936,7 +921,7 @@ theorem SetTheory.Set.subset_union {A X : Set} (hAX : A ⊆ X) :
   rw [SetTheory.Set.subset_def] at hAX
   tauto
 
-theorem SetTheory.Set.union_subset {A X : Set} (hAX: A ⊆ X) :
+theorem SetTheory.Set.union_subset {A X : Set} (hAX : A ⊆ X) :
   X ∪ A = X := by
   rw [← SetTheory.Set.union_comm]
   exact SetTheory.Set.subset_union hAX
@@ -974,5 +959,6 @@ theorem SetTheory.Set.inter_assoc (A B C : Set) : (A ∩ B) ∩ C = A ∩ (B ∩
   rw [← SetTheory.Set.ext_iff]
   simp only [SetTheory.Set.mem_inter]
   tauto
+
 
 end CHAPTER3
