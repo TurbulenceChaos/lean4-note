@@ -27,6 +27,10 @@ class SetTheory where
   specify A (P : (Subtype (fun x => mem x A)) → Prop) : Set
   specification_axiom A (P : (Subtype (fun x => mem x A)) → Prop) :
     (∀ x, mem x (specify A P) → mem x A) ∧ (∀ x, mem x.val (specify A P) ↔ P x)
+  replace A (P : (Subtype (fun x => mem x A)) → Object → Prop)
+    (hP : ∀ x y y', P x y ∧ P x y' → y = y') : Set
+  replacement_axiom A (P : (Subtype (fun x => mem x A)) → Object → Prop)
+    (hP : ∀ x y y', P x y ∧ P x y' → y = y') : ∀ y, mem y (replace A P hP) ↔ ∃ x, P x y
 
 variable [SetTheory]
 
@@ -1076,9 +1080,24 @@ Definition ({lean}`SetTheory.Set.mem_inter`) and
 Axiom ({lean}`SetTheory.Set.mem_union`),
 prove {lit}`(x ∈ X ∧ (x ∉ A ∨ x ∉ B)) ↔ ((x ∈ X ∧ x ∉ A) ∨ (x ∈ X ∧ x ∉ B))`.
 -/
-theorem SetTheory.Set.compl_inter {A B X:Set} : X \ (A ∩ B) = (X \ A) ∪ (X \ B) := by
+theorem SetTheory.Set.compl_inter {A B X : Set} : X \ (A ∩ B) = (X \ A) ∪ (X \ B) := by
   rw [← SetTheory.Set.ext_iff]
   simp only [SetTheory.Set.mem_sdiff, SetTheory.Set.mem_inter, SetTheory.Set.mem_union, not_and_or]
   tauto
+
+abbrev SetTheory.Set.replace (A : Set) {P : A → Object → Prop}
+  (hP : ∀ x y y', P x y ∧ P x y' → y = y') : Set := SetTheory.replace A P hP
+
+/--
+**Definition** ({lean}`SetTheory.Set.replacement_axiom`).
+Let {lit}`A` be set and {lit}`x ∈ A, y, z` be objects.
+Suppose that {lit}`P(x, y)` is a property pertaining to {lit}`x, y` such that
+{lit}`∀ x ∈ A, y y', P(x, y) ∧ P(x, y') → y = y'`.
+Then there exists a set {lit}`{y : P(x, y) is true for some x ∈ A}` such that
+{lit}`z ∈ {y : P(x, y) is true for some x ∈ A} ↔ P(x, z) is true for some x ∈ A`.
+-/
+theorem SetTheory.Set.replacement_axiom {A : Set} {P : A → Object → Prop}
+  (hP: ∀ x y y', P x y ∧ P x y' → y = y') (y : Object) :
+  y ∈ A.replace hP ↔ ∃ x, P x y := SetTheory.replacement_axiom A P hP y
 
 end CHAPTER3
